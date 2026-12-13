@@ -11779,3 +11779,22 @@ All open GitHub issues resolved and merged to develop: #229 via #231, #228 via #
 failed #231 first run on `PlotState.svelte.js` 96.72% — the new `xType`/`yType` getters
 were uncovered; pinning them in the PlotState update-contract table restored 100%.
 New public getters on a 100%-coverage file need a table row, not just integration tests.
+
+## 2026-12-13 — Release v1.16.3 (patch)
+
+`release/v1.16.3` → PR #235 to main → tag `v1.16.3` on bump commit 19b260479 → publish
+workflow (run 49170453838) shipped all 15 packages to npm (provenance); GitHub release
+created by changelogithub. This repo has no CHANGELOG.md — release notes are generated.
+
+Contents since v1.16.2: #229 numeric-string categories are band + `xType`/`yType` + heatmap
+bands both axes (#231); #228 StatCard `size` through ShellStat (#232); #230 facet y domain
+includes zero for bar/area (#233).
+
+Gates: `bun run check` green on develop (9549 passed, 1 skipped; lint/types/svelte/builds
+0/0); config lockfile spec green after bump. Shipped-artifact proof in two layers: local
+`prepublishOnly` dist repros for #228/#229/#230 all pass, `bun pm pack` + check-pins OK,
+and the published `@rokkit/chart@1.16.3` installed from npm into a scratch dir passes the
+#229/#230 repros. npm `latest` = 1.16.3 for all 15 packages (propagation lagged a few
+minutes for chart — an E404 right after publish is not a failure; check the run log's
+`+ @rokkit/<pkg>@1.16.3` lines). Main synced back into develop here (history reunion +
+this entry); direct pushes to develop are hook-rejected, so docs ride the sync PR.

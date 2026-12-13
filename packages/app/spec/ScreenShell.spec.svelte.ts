@@ -346,6 +346,17 @@ describe('ScreenShell — stats', () => {
 		)
 	})
 
+	it('passes a stat size through to its card (#228)', () => {
+		const sized: ShellStat[] = [
+			{ id: 'a', title: 'Small', value: 123456, size: 'sm' },
+			{ id: 'b', title: 'Plain', value: 7 }
+		]
+		const { container } = render(ScreenShellTest, { props: { ...base, stats: sized } })
+
+		expect(card(container, 'Small').getAttribute('data-size')).toBe('sm')
+		expect(card(container, 'Plain').hasAttribute('data-size')).toBe(false)
+	})
+
 	it('keeps two description lines on every card when any card has a description', () => {
 		const { container } = render(ScreenShellTest, { props: { ...base, stats } })
 

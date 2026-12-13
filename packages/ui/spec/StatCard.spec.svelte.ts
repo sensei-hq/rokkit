@@ -56,6 +56,27 @@ describe('StatCard', () => {
 		expect(value.getAttribute('href')).toBe('/diagrams/cycles')
 	})
 
+	it('wears its size as data-size, and none by default (the md look) (#228)', () => {
+		for (const size of ['sm', 'md', 'lg'] as const) {
+			const { container } = render(StatCardTest, { props: { label: 'Edges', value: 3, size } })
+			expect(container.querySelector('[data-stat-card]')?.getAttribute('data-size')).toBe(size)
+		}
+		const plain = render(StatCardTest, { props: { label: 'Edges', value: 3 } })
+		expect(plain.container.querySelector('[data-stat-card]')?.hasAttribute('data-size')).toBe(
+			false
+		)
+	})
+
+	it('carries data-size on the button form too (#228)', () => {
+		const { container } = render(StatCardTest, {
+			props: { label: 'Edges', value: 3, size: 'sm', onclick: () => {} }
+		})
+		const card = container.querySelector('button[data-stat-card]')
+		expect(card?.getAttribute('data-size')).toBe('sm')
+		// `size` is ours (data-size), never the button's own size attribute.
+		expect(card?.hasAttribute('size')).toBe(false)
+	})
+
 	it('passes its class through', () => {
 		const { container } = render(StatCardTest, {
 			props: { label: 'Edges', value: 3, class: 'wide' }

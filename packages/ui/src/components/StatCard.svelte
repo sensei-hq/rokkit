@@ -16,6 +16,7 @@
 		description,
 		reserveDescription = false,
 		tone,
+		size,
 		href,
 		onclick,
 		pressed = false,
@@ -61,6 +62,7 @@
 		data-stat-card
 		data-stat-card-interactive
 		data-tone={tone}
+		data-size={size}
 		data-span={span}
 		style:--stat-card-span={span}
 		class={className || undefined}
@@ -75,6 +77,7 @@
 		data-stat-card
 		data-stat-card-interactive={interactive || undefined}
 		data-tone={tone}
+		data-size={size}
 		data-span={span}
 		style:--stat-card-span={span}
 		class={className || undefined}

@@ -125,6 +125,9 @@ export type InfoRole =
 
 export type ShellStatTone = 'ink' | 'accent' | 'danger' | 'warning' | 'success' | 'muted'
 
+/** The size of a stat card's value and label text; `md` is the base look. */
+export type ShellStatSize = 'sm' | 'md' | 'lg'
+
 /** One stat card. With `filter` it is a toggle that sets the filter; with `href` a link. */
 export interface ShellStat {
 	id: string
@@ -134,6 +137,8 @@ export interface ShellStat {
 	icon?: string
 	value: string | number
 	tone?: ShellStatTone
+	/** The size of the card's value and label text (`sm` fits a narrow band card, #228). */
+	size?: ShellStatSize
 	description?: string
 	/** Columns of 12 the card takes; computed from its content when absent. */
 	span?: number

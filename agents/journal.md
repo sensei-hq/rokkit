@@ -11756,3 +11756,26 @@ Branch `feat/stat-card-size`.
 - Red c5a050574 → green. Gates: ui 1992, themes 333, app 153 passed; lint 0/0;
   svelte-check ui+app 0/0 (ui dist rebuilt locally — app type-checks against it).
   llms docs updated (`stat-card.txt`, `screen-shell.txt`).
+
+## 2026-12-13 — #230 FacetPlot y domain includes zero for baseline geoms
+
+Filed mid-session (booksmith small multiples). Branch `fix/facet-zero-baseline` → PR #233, merged.
+
+- Cause: `getFacetDomains` handed each panel the plain data extent as a fixed `yDomain`,
+  bypassing the zero baseline a single `Plot` applies — the smallest facet bar drew with
+  height 0 and every bar was out of proportion.
+- Fix: `getFacetDomains(..., opts)` gains opt-in `includeZeroY` (extent extended to include
+  0 in fixed and free_y modes; empty extent untouched; direct callers keep the plain-extent
+  contract). `FacetPlot` sets it when a baseline-drawn geom (bar, area — `BASELINE_Y_GEOMS`)
+  is mounted. Symmetric horizontal-bar case (value on x) untouched, noted in the PR.
+- Red f5635c6e8 → green 6060e8b20. Chart suite 2046 passed locally; CI check + coverage +
+  browser + Workers Builds green on the updated branch. Issue closed manually (PR base
+  `develop` ≠ default `main`, so `Closes` did not fire — same for #228/#229).
+
+## 2026-12-13 — Open-issue sweep complete (#228, #229, #230)
+
+All open GitHub issues resolved and merged to develop: #229 via #231, #228 via #232,
+#230 via #233. Zero open issues at close. CI hiccup worth remembering: the coverage job
+failed #231 first run on `PlotState.svelte.js` 96.72% — the new `xType`/`yType` getters
+were uncovered; pinning them in the PlotState update-contract table restored 100%.
+New public getters on a 100%-coverage file need a table row, not just integration tests.

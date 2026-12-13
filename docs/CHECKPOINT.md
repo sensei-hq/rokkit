@@ -1,15 +1,16 @@
 # Checkpoint
 
-**Slice:** resolve open GitHub issues — #229 (chart numeric-string bug), #228 (StatCard size). Both shipped as PRs off develop, neither merged (human review first).
+**Slice:** open-issue sweep — #229, #228, #230 all merged to develop and closed. Zero open GitHub issues.
 
 **Done:**
-- #229: PR #231 open. Strings are band (value type wins); `xType`/`yType` spec override; heatmap bands both axes. Red 69f4b9622 → green 6aa08e15d. Chart suite 2034 passed.
-- #228: branch `feat/stat-card-size`. `size` sm/md/lg on StatCard (`data-size`, base CSS), `ShellStat.size` passthrough in ScreenShell. Red c5a050574 → green (this commit). ui 1992 / themes 333 / app 153 passed; lint + svelte-check 0/0.
+- #229 (PR #231, merge ae7518669): numeric-string categories are band; `xType`/`yType` override; heatmap bands both axes. Coverage fix ff4ab4378 (getters pinned in update-contract table).
+- #228 (PR #232, merge 1a611a71c): StatCard `size` sm/md/lg (`data-size`, base CSS), `ShellStat.size` passthrough.
+- #230 (PR #233, merge 6f3e5a705): facet y domain includes zero for bar/area via `getFacetDomains` `includeZeroY`, set by FacetPlot.
 
-**Remaining:** review + merge PR #231 and the #228 PR; then `gh issue close 228 229` happens on merge (Closes lines in PR bodies). Sensei to migrate its override to `size="sm"` on release (#228 body).
+**Remaining:** none for these issues. Sensei migrates its StatCard override to `size="sm"` on release (#228). Horizontal-bar facet x-domain zero baseline is a possible follow-up (noted on #233), not filed.
 
-**Next command:** open the #228 PR (see journal 2026-12-13), then review both PRs.
+**Next command:** none — awaiting user direction.
 
 **Open questions (user):** none. Qlty GitHub App removed; CI upload gated off by the unset `QLTY_ENABLED` variable.
 
-**Known-broken:** none. Sensei MCP daemon down, so no `/sensei:checkpoint` call — this file + journal are the record. Note: app svelte-check reads ui's built dist; rebuild `packages/ui` dist after type changes there (`bun run build` in packages/ui).
+**Known-broken:** none. Issues were closed manually — PR bases were `develop`, not default `main`, so `Closes #NNN` did not auto-fire. Sensei MCP daemon down, so no `/sensei:checkpoint` call; this file + journal are the record. App svelte-check reads ui's built dist — rebuild `packages/ui` after type changes there.

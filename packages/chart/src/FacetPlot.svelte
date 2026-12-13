@@ -1,6 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte'
-	import { splitByField, getFacetDomains } from './lib/plot/facet.js'
+	import { splitByField, getFacetDomains, BASELINE_Y_GEOMS } from './lib/plot/facet.js'
 	import { distinct } from './lib/brewing/colors.js'
 	import type { GeomSpec, PlotHelpers } from './lib/plot/types.js'
 	import PlotPanel from './FacetPlot/Panel.svelte'
@@ -72,7 +72,11 @@
 
 	const panels = $derived(splitByField(data, facet.by))
 	const scales = $derived(facet.scales ?? 'fixed')
-	const domains = $derived(x && y ? getFacetDomains(panels, { x, y }, scales) : new Map())
+	// Baseline-drawn geoms measure from zero; a fixed facet domain must include it (#230).
+	const includeZeroY = $derived(effectiveGeoms.some((g) => BASELINE_Y_GEOMS.includes(g.type)))
+	const domains = $derived(
+		x && y ? getFacetDomains(panels, { x, y }, scales, { includeZeroY }) : new Map()
+	)
 
 	// Global color domain ensures the same value maps to the same color in every panel.
 	const colorDomain = $derived(colorChannel ? distinct(data, colorChannel) : undefined)

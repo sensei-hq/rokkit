@@ -18,15 +18,29 @@ export function splitByField(data, field) {
 	return map
 }
 
+/** Geoms drawn from a zero baseline on the y (value) axis — their domain must include 0 (#230). */
+export const BASELINE_Y_GEOMS = Object.freeze(['bar', 'area'])
+
+/** Extend a numeric extent to include 0; an empty extent (`[undefined, undefined]`) passes through. */
+function withZeroBaseline([lo, hi]) {
+	return lo === undefined ? [lo, hi] : [Math.min(0, lo), Math.max(0, hi)]
+}
+
 /**
  * Computes x/y domains for each panel.
+ *
+ * A fixed domain handed to a panel overrides the zero baseline a single plot would apply, so
+ * baseline-drawn geoms (bar, area) need the caller to ask for `includeZeroY` (#230) — otherwise
+ * the smallest bar measures from the data minimum and draws with no height.
  *
  * @param {Map<unknown, Object[]>} panels
  * @param {{ x: string, y: string }} channels
  * @param {'fixed'|'free'|'free_x'|'free_y'} scalesMode
+ * @param {{ includeZeroY?: boolean }} [opts]
  * @returns {Map<unknown, { xDomain: unknown[], yDomain: [number, number] }>}
  */
-export function getFacetDomains(panels, channels, scalesMode = 'fixed') {
+export function getFacetDomains(panels, channels, scalesMode = 'fixed', opts = {}) {
+	const includeZeroY = opts.includeZeroY === true
 	const { x: xf, y: yf } = channels
 	const allData = [...panels.values()].flat()
 
@@ -38,7 +52,8 @@ export function getFacetDomains(panels, channels, scalesMode = 'fixed') {
 	const globalXDomain = xIsCategorical
 		? [...new Set(allData.map((d) => d[xf]))]
 		: extent(allData, (d) => Number(d[xf]))
-	const globalYDomain = extent(allData, (d) => Number(d[yf]))
+	const rawGlobalY = extent(allData, (d) => Number(d[yf]))
+	const globalYDomain = includeZeroY ? withZeroBaseline(rawGlobalY) : rawGlobalY
 
 	const result = new Map()
 	for (const [key, rows] of panels.entries()) {
@@ -50,7 +65,8 @@ export function getFacetDomains(panels, channels, scalesMode = 'fixed') {
 				? [...new Set(rows.map((d) => d[xf]))]
 				: extent(rows, (d) => Number(d[xf]))
 			: globalXDomain
-		const yDomain = freeY ? extent(rows, (d) => Number(d[yf])) : globalYDomain
+		const rawYDomain = freeY ? extent(rows, (d) => Number(d[yf])) : globalYDomain
+		const yDomain = freeY && includeZeroY ? withZeroBaseline(rawYDomain) : rawYDomain
 
 		result.set(key, { xDomain, yDomain })
 	}

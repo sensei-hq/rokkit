@@ -1,5 +1,38 @@
 # Project Journal
 
+## 2026-11-20 — Security gate on commit; checkov CKV_GHA_7 resolved
+
+`qlty check --all`: 652 issues, 1 security, 0 high. The security item is
+checkov CKV_GHA_7 on deprecate.yml (workflow_dispatch inputs vs SLSA build
+provenance) — genuinely inapplicable (no build output; registry metadata
+only; inputs semver-validated and env-passed), so suppressed with a stated
+reason; trivy/osv-scanner/trufflehog/checkov otherwise clean, and no highs
+anywhere. Also fixed an MD018 my own journal prose introduced (`#205` at
+line start).
+
+New pre-commit security gate in `.husky/pre-commit`: `qlty check` over the
+STAGED paths (bare `qlty check` compares committed refs and never sees the
+commit — verified it passes vacuously), security plugins only
+(trivy/osv-scanner/trufflehog/checkov), fail on any finding. Style linters
+excluded (600+ medium backlog would block everything); missing qlty skips
+loudly since Qlty Cloud re-checks PRs; `SKIP_SECURITY_CHECK=1` bypasses.
+Proven both directions: fails without the skip (exit 1, finding shown),
+passes with it.
+
+## 2026-11-20 — Released v1.16.2 (contrast follow-ups + #205)
+
+Patch. Two PRs: #215 (table-empty + gallery pin; graph unresolved 0.65 +
+verb→ink + contrast-lib hardening incl. opacity-aware ratios, animation
+freeze, button preflight, token assertions, app-aligned skins; bare preset
+readable day steps + builtin-skins.spec.js) and #216 (#205 array layout
+keys; journal conflict with #215 resolved by keeping both entries).
+Release/v1.16.2 bump → PR #217 → `develop` (CI green) → PR #218 → `main`
+needed another empty sync (PR #219) for strict checks, then green and
+merged. Tag v1.16.2 → Publish green → npm serves 1.16.2 on all packages
+(latest tag; ui/themes/graph/chart lagged ~90s behind forms). Shipped bits
+verified (fields.js fold, no table-empty opacity, orange.700 overrides).
+Issue 205 closed by hand; tracker now empty.
+
 ## 2026-11-20 — Fixed #205 (array element drops layout keys)
 
 `combineArrayElementsWithSchema` built array elements from schema props
@@ -11633,3 +11666,116 @@ prop goes into rokkit. Branch `feat/timeline-tone-dot`.
 Sensei's relay lane row carries a short host tag ("in Cursor"); its hover text names the
 host in full. Pill takes `title` → the `title` attribute. Pill llms doc gained the
 `tone` / `variant` / `size` rows #181 left out. Branch `feat/pill-title`, red → green.
+
+## 2026-11-26 — Learn site: mobile and tablet layouts
+
+Every one of the 134 site routes overflowed at 390px. Audited with a script that flags
+any element escaping the viewport unless a user-scrollable ancestor holds it
+(`overflow: hidden` clipping counts as broken). Branch `fix/mobile-layout`.
+
+- Header two rows at <=800px; labels drop <=960px; wordmark `flex-shrink: 0` (it
+  shrank to 0px at 768 — overflow audits cannot see squashing, so a separate test).
+- Guides: TOC drops <=1024px; <=720px rail behind "Browse guides", closes on navigate.
+- /app: history starts collapsed <=1024px (`HISTORY_RAIL_LAYOUT`); <=900px the
+  conversation stacks over the canvas, expanded history overlays.
+- Gotcha: a `display:grid` with `repeat(auto-fit, …)` + `margin: 0 auto` inside a
+  flex column sizes to fit-content, and auto-fit counts tracks against max-width —
+  give it `width: 100%` (ModePicker had four 260px cards on a phone).
+- Gate: `e2e/mobile-layout.e2e.ts` (27 tests, 360/390/768/820/1024/1100). Red commits
+  41615d5a8, ba2edd5d0, 230d7c7b2 → green 050bb38a1. `bun run check` green (9202).
+- `guides.e2e.ts` "rail takes zen-sumi's List look in dark" was red on develop: the test
+  still expected `--ink`, but 5973a45cc deliberately rests dark items at `--ink-mute`
+  (8.87:1 on the rail). Test now expects ink-mute by night and names the token it got.
+  Full e2e 232/232.
+
+## 2026-11-26 — qlty smells + coverage cleanup, #224 empty conversation pane
+
+Branch `chore/qlty-smells-coverage` (34 commits). Three agents in worktrees (packages,
+chart, learn) cherry-picked onto it; conversations store + #224 done inline.
+
+- #224: 43 /app demos had no bespoke conversation branch, so the pane was blank on any
+  path (not a direct-visit bug as filed). Generic `DemoConversation` fallback built from
+  the catalog `DemoMeta`. Red e2e 8e3792d51 (every demo route) → green fc8627fce.
+- `conversations.svelte.ts`: characterized (44% → 99.5% lines), then split into
+  storage / titles / recency modules; `editCurrent` / `pushTurn` / `rewriteLastAssistant`.
+- Packages: 9 smells cleared; themes dist + PALETTE_FAMILIES byte-identical. Chart:
+  builders take `(data, channels, opts)`; 5 low .svelte files to 100%, floor 83 → 93.
+- Learn: 15 duplicated demo metas → `meta.json` + `snippets.md` via `defineDemo`
+  (qlty flags same-shaped literals; builders did not help). infer/validate/store/skins
+  and the architecture-metrics script split under the complexity threshold.
+- qlty: e2e in-page collectors are test_patterns. Coverage excludes JSON, markdown,
+  `.svelte-kit` and `.claude/` (agent worktrees inflated "All files" to 24%).
+- Gates: `qlty smells --all` 0 (×3), coverage 99.09% lines / thresholds pass, lint 0/0,
+  `bun run check` 9390 passed.
+
+## 2026-11-27 — Every demo card in meta.json, schema-checked
+
+Follow-up to #225. Branch `chore/demo-meta-files`. The 42 remaining inline demo metas
+moved to `meta.json` + `snippets.md` (sparkline has none) + a `defineDemo` `meta.ts`,
+converted by a one-off spec that round-tripped each card through JSON and each snippet
+list through `parseSnippets` before writing. The demo-meta snapshot matched unchanged.
+
+- A JSON import widens `"feedback"` to `string`, so `satisfies DemoCard` cannot check the
+  unions. `src/lib/koan/demo-card.schema.json` (closed objects, DemoPropSchema as oneOf)
+  is the type check: `spec/koan/demo-card-schema.spec.ts` validates every meta.json with
+  ajv and pins the rejects. Each meta.json carries `$schema` for editor completion;
+  `defineDemo` strips it and leaves `snippets` out when a demo has no snippets.md.
+- Keep the schema in step with `DemoMeta` in types.ts — nothing generates it.
+- Red f828e5401 → green 12b2c0460. Gates: check 9515, e2e 291, lint 0/0, qlty 0.
+
+## 2026-12-13 — #229 numeric-string categories are band; heatmap bands both axes
+
+Branch `fix/heatmap-numeric-string-categories` → PR #231 (awaiting review, not merged).
+
+- Cause: `inferFieldType` / `buildUnifiedXScale` / `buildUnifiedYScale` counted any string
+  `Number()` could parse as continuous. A heatmap over `"06"`…`"15"` got a linear x scale —
+  no bandwidth, so `buildHeatmapMarks` fell back to `bwX = 0` and every cell drew width 0,
+  with generated numeric ticks over the labels.
+- Fix, all three layers in the issue: (1) respect the value type — continuous means every
+  present value is an actual number; strings stay band with their labels as the domain
+  (x, y, colour). Empty x data still degrades to a zero-extent linear scale (SparkState).
+  (2) `xType`/`yType` on the spec force the kind ahead of inference (`opts.type`/`opts.band`
+  on the builders; band wins). (3) A mounted `heatmap` geom bands both axes regardless —
+  precedence in `resolveFieldTypes` (OrientationState) + ScaleState `#bandY`.
+- Behaviour change for callers passing numeric strings expecting linear: pass numbers or
+  set `xType: 'continuous'`.
+- Red 69f4b9622 (7 failing, incl. the issue's exact repro rendered through `Plot`) → green
+  6aa08e15d. Chart suite 2034 passed, svelte-check 0/0, lint 0/0 on touched files.
+  `docs/llms/packages/chart.txt` states the inference rule + override.
+
+## 2026-12-13 — #228 StatCard size prop, through ShellStat
+
+Branch `feat/stat-card-size`.
+
+- `StatCardProps.size?: 'sm' | 'md' | 'lg'` (`StatCardSize`), rendered as `data-size` on both
+  root branches (destructured, so it never leaks as the button's own `size` attribute).
+  Base CSS scales value + label/head + mark/icon only: sm 18px/10px/12px, lg 30px/14px/16px;
+  md is the current look and needs no rule. Nothing else (padding, description) changes.
+- `ShellStat.size?: ShellStatSize` passes through `ScreenShell` to its card, so Sensei can
+  drop its app-level override for `size="sm"` on release.
+- Red c5a050574 → green. Gates: ui 1992, themes 333, app 153 passed; lint 0/0;
+  svelte-check ui+app 0/0 (ui dist rebuilt locally — app type-checks against it).
+  llms docs updated (`stat-card.txt`, `screen-shell.txt`).
+
+## 2026-12-13 — #230 FacetPlot y domain includes zero for baseline geoms
+
+Filed mid-session (booksmith small multiples). Branch `fix/facet-zero-baseline` → PR #233, merged.
+
+- Cause: `getFacetDomains` handed each panel the plain data extent as a fixed `yDomain`,
+  bypassing the zero baseline a single `Plot` applies — the smallest facet bar drew with
+  height 0 and every bar was out of proportion.
+- Fix: `getFacetDomains(..., opts)` gains opt-in `includeZeroY` (extent extended to include
+  0 in fixed and free_y modes; empty extent untouched; direct callers keep the plain-extent
+  contract). `FacetPlot` sets it when a baseline-drawn geom (bar, area — `BASELINE_Y_GEOMS`)
+  is mounted. Symmetric horizontal-bar case (value on x) untouched, noted in the PR.
+- Red f5635c6e8 → green 6060e8b20. Chart suite 2046 passed locally; CI check + coverage +
+  browser + Workers Builds green on the updated branch. Issue closed manually (PR base
+  `develop` ≠ default `main`, so `Closes` did not fire — same for #228/#229).
+
+## 2026-12-13 — Open-issue sweep complete (#228, #229, #230)
+
+All open GitHub issues resolved and merged to develop: #229 via #231, #228 via #232,
+#230 via #233. Zero open issues at close. CI hiccup worth remembering: the coverage job
+failed #231 first run on `PlotState.svelte.js` 96.72% — the new `xType`/`yType` getters
+were uncovered; pinning them in the PlotState update-contract table restored 100%.
+New public getters on a 100%-coverage file need a table row, not just integration tests.

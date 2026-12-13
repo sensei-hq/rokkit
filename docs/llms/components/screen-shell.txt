@@ -106,6 +106,7 @@ type InfoSlot = InfoColumn | Snippet
 
 interface ShellStat { id: string; title: string; kanji?: string; icon?: string
   value: string | number; tone?: 'ink' | 'danger' | 'warning' | 'success' | 'muted'
+  size?: 'sm' | 'md' | 'lg'
   description?: string; span?: number; attrs?: ShellAttrs
   filter?: { key: string; value: unknown }; href?: string }
 

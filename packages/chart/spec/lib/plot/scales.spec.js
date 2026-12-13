@@ -23,8 +23,9 @@ describe('inferFieldType', () => {
 		expect(inferFieldType([{ x: 1 }, { x: 2 }, { x: 3 }], 'x')).toBe('continuous')
 	})
 
-	it('returns "continuous" for numeric strings', () => {
-		expect(inferFieldType([{ x: '1' }, { x: '2' }], 'x')).toBe('continuous')
+	it('returns "band" for numeric strings — the value type wins (#229)', () => {
+		expect(inferFieldType([{ x: '1' }, { x: '2' }], 'x')).toBe('band')
+		expect(inferFieldType([{ x: '06' }, { x: '09' }, { x: '12' }], 'x')).toBe('band')
 	})
 
 	it('returns "band" for string categories', () => {
@@ -124,6 +125,21 @@ describe('buildUnifiedXScale', () => {
 		const scale = buildUnifiedXScale([[{ x: 0 }, { x: 29 }]], 'x', 400, { nice: false })
 		expect(scale.domain()).toEqual([0, 29])
 	})
+
+	it('returns a band scale for numeric-string data, keeping the strings as the domain (#229)', () => {
+		const hours = [[{ x: '06' }, { x: '09' }, { x: '12' }, { x: '15' }]]
+		const scale = buildUnifiedXScale(hours, 'x', 400)
+		expect(scale.bandwidth).toBeDefined()
+		expect(scale.bandwidth()).toBeGreaterThan(0)
+		expect(scale.domain()).toEqual(['06', '09', '12', '15'])
+	})
+
+	it('forces a linear scale for numeric strings when opts.type is "continuous" (#229 override)', () => {
+		const hours = [[{ x: '06' }, { x: '09' }, { x: '12' }, { x: '15' }]]
+		const scale = buildUnifiedXScale(hours, 'x', 400, { type: 'continuous' })
+		expect(scale.bandwidth).toBeUndefined()
+		expect(scale.ticks).toBeDefined()
+	})
 })
 
 // ---------------------------------------------------------------------------
@@ -186,6 +202,26 @@ describe('buildUnifiedYScale', () => {
 	it('skips nicing an explicit domain when nice:false (spark y-domain stays exact)', () => {
 		const scale = buildUnifiedYScale(numDatasets, 'y', 300, { domain: [1, 9.5], nice: false })
 		expect(scale.domain()).toEqual([1, 9.5])
+	})
+
+	it('returns a band scale for numeric-string data (#229)', () => {
+		const scale = buildUnifiedYScale([[{ y: '06' }, { y: '09' }]], 'y', 300)
+		expect(scale.bandwidth).toBeDefined()
+		expect(scale.domain()).toEqual(['06', '09'])
+	})
+
+	it('forces a band scale for numeric data when opts.band is true (heatmap cells need a bandwidth)', () => {
+		const scale = buildUnifiedYScale(numDatasets, 'y', 300, { band: true })
+		expect(scale.bandwidth).toBeDefined()
+		expect(scale.domain()).toEqual([10, 20, 30])
+	})
+
+	it('forces a linear scale for numeric strings when opts.type is "continuous" (#229 override)', () => {
+		const scale = buildUnifiedYScale([[{ y: '06' }, { y: '09' }]], 'y', 300, {
+			type: 'continuous'
+		})
+		expect(scale.bandwidth).toBeUndefined()
+		expect(scale.ticks).toBeDefined()
 	})
 })
 

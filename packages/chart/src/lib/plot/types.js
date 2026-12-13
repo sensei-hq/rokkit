@@ -51,6 +51,8 @@
  * @property {string} [title]
  * @property {string} [summary]
  * @property {'horizontal'|'vertical'} [orientation]
+ * @property {'band'|'continuous'} [xType]  Force the x scale kind ahead of inference — e.g. 'continuous' for a line over numeric-string x values, 'band' for numeric categories. A heatmap geom overrides both to 'band' (a cell needs a bandwidth).
+ * @property {'band'|'continuous'} [yType]  Force the y scale kind ahead of inference. A heatmap geom overrides both to 'band'.
  * @property {'asc'|'desc'} [sort]  Order the category (band) axis by aggregated value — bars sorted by size (histogram-style).
  * @property {boolean} [continuousCategory]  Keep the category (x) axis linear (a continuous position scale) instead of band-forcing it — a bar-chart race's tweened rank. Set only by AnimatedPlot; not a public authoring flag.
  * @property {boolean} [stack]  Stack (true) or group (false) multi-series bars. Forwarded to spec-driven bar geoms via `options.stack`. Default: false.

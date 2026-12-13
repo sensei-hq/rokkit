@@ -66,7 +66,9 @@ const CASES = [
 	['margin', { top: 1, right: 2, bottom: 3, left: 4 }, (s) => JSON.stringify(s.margin), 'reset'],
 	['orientation', 'horizontal', (s) => s.orientation, 'reset'],
 	['continuousCategory', true, (s) => s.continuousCategory, 'reset'],
-	['sort', 'desc', (s) => s.xScale.domain().join(','), 'reset', { geoms: [{ type: 'bar' }] }]
+	['sort', 'desc', (s) => s.xScale.domain().join(','), 'reset', { geoms: [{ type: 'bar' }] }],
+	['xType', 'band', (s) => s.xType, 'reset'],
+	['yType', 'band', (s) => s.yType, 'reset']
 ]
 
 const make = (extra = {}) => {

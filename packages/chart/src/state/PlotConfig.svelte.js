@@ -39,6 +39,8 @@ export const CONFIG_FIELDS = Object.freeze([
 	{ key: 'axisOrigin', fallback: () => [undefined, undefined], whenOmitted: 'reset' },
 	{ key: 'margin', fallback: () => undefined, whenOmitted: 'reset' },
 	{ key: 'orientation', fallback: () => undefined, whenOmitted: 'reset' },
+	{ key: 'xType', fallback: () => undefined, whenOmitted: 'reset' },
+	{ key: 'yType', fallback: () => undefined, whenOmitted: 'reset' },
 	{ key: 'continuousCategory', fallback: () => false, whenOmitted: 'reset' },
 	{ key: 'sort', fallback: () => undefined, whenOmitted: 'reset' }
 ])
@@ -69,6 +71,8 @@ export const CONFIG_FIELDS = Object.freeze([
  * @property {[number | undefined, number | undefined]} axisOrigin
  * @property {Margin | undefined} margin
  * @property {'horizontal' | 'vertical' | undefined} orientation
+ * @property {'band' | 'continuous' | undefined} xType
+ * @property {'band' | 'continuous' | undefined} yType
  * @property {boolean} continuousCategory
  * @property {'asc' | 'desc' | undefined} sort
  */
@@ -165,6 +169,14 @@ export class PlotConfig {
 	}
 	get orientation() {
 		return this.#v.orientation
+	}
+	/** The caller's x-axis kind ahead of inference ('band' | 'continuous', #229). */
+	get xType() {
+		return this.#v.xType
+	}
+	/** The caller's y-axis kind ahead of inference ('band' | 'continuous', #229). */
+	get yType() {
+		return this.#v.yType
 	}
 	get continuousCategory() {
 		return this.#v.continuousCategory

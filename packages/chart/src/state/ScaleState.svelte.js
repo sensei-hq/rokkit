@@ -47,10 +47,16 @@ export class ScaleState {
 	 * race's tweened rank), which stays linear so fractional positions tween.
 	 */
 	#bandX = $derived(
-		this.#orientation.hasBandGeom &&
-			!this.#config.continuousCategory &&
-			(this.#orientation.orientation !== 'horizontal' || this.#orientation.flipped)
+		this.#orientation.hasHeatmapGeom ||
+			this.#config.xType === 'band' ||
+			(this.#config.xType !== 'continuous' &&
+				this.#orientation.hasBandGeom &&
+				!this.#config.continuousCategory &&
+				(this.#orientation.orientation !== 'horizontal' || this.#orientation.flipped))
 	)
+
+	/** Y bands for a heatmap (both axes) or a forced `yType: 'band'` (#229). */
+	#bandY = $derived(this.#orientation.hasHeatmapGeom || this.#config.yType === 'band')
 
 	/** The caller's x domain, else — on a band axis — categories sorted by value when asked. */
 	#xDomain = $derived(
@@ -75,6 +81,7 @@ export class ScaleState {
 			domain: this.#xDomain,
 			includeZero: orientation === 'horizontal' && !flipped,
 			band: this.#bandX,
+			type: this.#config.xType,
 			// Flipped: the category axis stands up the screen.
 			range: flipped ? [this.#frame.innerHeight, 0] : undefined,
 			// A continuous category axis is deliberately padded — do not nice() it to whole numbers.
@@ -97,6 +104,8 @@ export class ScaleState {
 		)
 		const base = buildUnifiedYScale(this.#datasets, field, this.#frame.innerHeight, {
 			domain: this.#config.yDomain ?? geomDomain ?? undefined,
+			band: this.#bandY,
+			type: this.#config.yType,
 			includeZero: orientation === 'vertical' || flipped,
 			// Flipped: the value axis runs along the screen.
 			range: flipped ? [0, this.#frame.innerWidth] : undefined

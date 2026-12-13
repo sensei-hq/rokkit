@@ -4,6 +4,28 @@ import { inferFieldType, inferOrientation } from '../lib/plot/scales.js'
 export const CATEGORICAL_X = Object.freeze(['bar', 'box', 'violin', 'jitter'])
 
 /**
+ * The effective field types, in precedence order (#229): a heatmap bands both axes; then the
+ * caller's `xType`/`yType`; then inference — with x forced to `band` when a banding geom sits
+ * on a continuous x/y pair and the caller set no `xType`.
+ *
+ * @param {{ xType?: string, yType?: string, inferredX: string, inferredY: string, hasBandGeom: boolean, hasHeatmapGeom: boolean }} args
+ * @returns {{ xType: string, yType: string }}
+ */
+/** A banding geom on a continuous pair bands x — unless the caller set `xType`. */
+function bandForcedByGeom({ xType, inferredX, hasBandGeom }, resolvedY) {
+	return (
+		xType === undefined && hasBandGeom && inferredX === 'continuous' && resolvedY === 'continuous'
+	)
+}
+
+export function resolveFieldTypes(args) {
+	if (args.hasHeatmapGeom) return { xType: 'band', yType: 'band' }
+	const yType = args.yType ?? args.inferredY
+	const xType = args.xType ?? (bandForcedByGeom(args, yType) ? 'band' : args.inferredX)
+	return { xType, yType }
+}
+
+/**
  * Which way the chart reads, and how abstract (x-channel, y-channel) positions map to screen.
  *
  * Only a category-on-x chart flips: horizontal stands the band axis up the screen and lays the
@@ -30,6 +52,12 @@ export class OrientationState {
 	hasBandGeom = $derived(this.#geoms.list.some((g) => CATEGORICAL_X.includes(g.type)))
 
 	/**
+	 * A mounted heatmap bands BOTH axes (#229): a cell is drawn from each scale's bandwidth, so
+	 * a continuous scale on either axis draws zero-size cells. Wins over `xType`/`yType`.
+	 */
+	hasHeatmapGeom = $derived(this.#geoms.list.some((g) => g.type === 'heatmap'))
+
+	/**
 	 * Field types of the effective x and y, with x forced to `band` when a banding geom sits on
 	 * a continuous x/y pair. Null until both channels exist. Computed once for orientation and
 	 * `bandIsX` both — they used to infer the same types twice.
@@ -37,11 +65,14 @@ export class OrientationState {
 	#types = $derived.by(() => {
 		const { x, y } = this.#channels.effective
 		if (!x || !y) return null
-		const rawX = inferFieldType(this.#config.data, x)
-		const yType = inferFieldType(this.#config.data, y)
-		const xType =
-			this.hasBandGeom && rawX === 'continuous' && yType === 'continuous' ? 'band' : rawX
-		return { xType, yType }
+		return resolveFieldTypes({
+			xType: this.#config.xType,
+			yType: this.#config.yType,
+			inferredX: inferFieldType(this.#config.data, x),
+			inferredY: inferFieldType(this.#config.data, y),
+			hasBandGeom: this.hasBandGeom,
+			hasHeatmapGeom: this.hasHeatmapGeom
+		})
 	})
 
 	/** The caller's override, else inferred: 'vertical' | 'horizontal' | 'none'. */

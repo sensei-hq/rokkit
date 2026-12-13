@@ -30,6 +30,31 @@ describe('FacetPlot', () => {
 		expect(titles.length).toBeGreaterThan(0)
 	})
 
+	it('draws every bar with a positive height — the y domain includes zero (#230)', () => {
+		const data = [
+			{ region: 'North', quarter: 'Q1', sales: 40 },
+			{ region: 'North', quarter: 'Q2', sales: 55 },
+			{ region: 'South', quarter: 'Q1', sales: 70 },
+			{ region: 'South', quarter: 'Q2', sales: 90 }
+		]
+		const { container } = render(FacetPlot, {
+			props: {
+				data,
+				facet: { by: 'region' },
+				x: 'quarter',
+				y: 'sales',
+				geoms: [{ type: 'bar' }],
+				width: 600,
+				height: 300
+			}
+		})
+		const bars = [...container.querySelectorAll('[data-plot-element="bar"]')]
+		expect(bars.length).toBe(data.length)
+		for (const bar of bars) {
+			expect(Number(bar.getAttribute('height'))).toBeGreaterThan(0)
+		}
+	})
+
 	it('renders data-facet-grid container', () => {
 		const { container } = render(FacetPlot, { props: defaultProps })
 		expect(container.querySelector('[data-facet-grid]')).toBeTruthy()

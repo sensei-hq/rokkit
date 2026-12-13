@@ -1,7 +1,7 @@
 {
   "name": "@rokkit/learn",
   "private": true,
-  "version": "1.16.2",
+  "version": "1.16.3",
   "type": "module",
   "imports": {
     "#lib": "./src/lib/index.js",

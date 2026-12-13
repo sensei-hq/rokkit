@@ -1,16 +1,17 @@
 # Checkpoint
 
-**Slice:** open-issue sweep — #229, #228, #230 all merged to develop and closed. Zero open GitHub issues.
+**Slice:** patch release v1.16.3 cut, published, and synced back to develop.
 
 **Done:**
-- #229 (PR #231, merge ae7518669): numeric-string categories are band; `xType`/`yType` override; heatmap bands both axes. Coverage fix ff4ab4378 (getters pinned in update-contract table).
-- #228 (PR #232, merge 1a611a71c): StatCard `size` sm/md/lg (`data-size`, base CSS), `ShellStat.size` passthrough.
-- #230 (PR #233, merge 6f3e5a705): facet y domain includes zero for bar/area via `getFacetDomains` `includeZeroY`, set by FacetPlot.
+- Gates on develop: `bun run check` green (9549 passed, 1 skipped; lint/types/svelte 0/0).
+- Bump 19b260479 on `release/v1.16.3` (bumpp, 19 files) → PR #235 merged to main → tag `v1.16.3` pushed.
+- Publish workflow 49170453838 success: all 15 packages on npm at 1.16.3, `latest` moved; GitHub release v1.16.3 created (changelogithub — no CHANGELOG.md in this repo).
+- Shipped proof: dist repros for #228/#229/#230 pass; published `@rokkit/chart@1.16.3` from npm passes #229/#230 repros in a scratch install.
 
-**Remaining:** none for these issues. Sensei migrates its StatCard override to `size="sm"` on release (#228). Horizontal-bar facet x-domain zero baseline is a possible follow-up (noted on #233), not filed.
+**Remaining:** this sync PR (main → develop + journal); then nothing pending.
 
-**Next command:** none — awaiting user direction.
+**Next command:** merge the sync PR when CI is green.
 
-**Open questions (user):** none. Qlty GitHub App removed; CI upload gated off by the unset `QLTY_ENABLED` variable.
+**Open questions (user):** none. Qlty GitHub App removed; CI upload gated off by `QLTY_ENABLED`.
 
-**Known-broken:** none. Issues were closed manually — PR bases were `develop`, not default `main`, so `Closes #NNN` did not auto-fire. Sensei MCP daemon down, so no `/sensei:checkpoint` call; this file + journal are the record. App svelte-check reads ui's built dist — rebuild `packages/ui` after type changes there.
+**Known-broken:** none. Sensei MCP daemon down (no `/sensei:checkpoint`). Direct pushes to develop are hook-rejected — everything rides a PR. App svelte-check reads ui dist; rebuild after ui type changes.

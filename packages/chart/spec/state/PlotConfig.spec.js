@@ -20,7 +20,9 @@ describe('PlotConfig — the declarative keep/reset table', () => {
 				'orientation',
 				'sort',
 				'xDomain',
-				'yDomain'
+				'xType',
+				'yDomain',
+				'yType'
 			].sort()
 		)
 	})

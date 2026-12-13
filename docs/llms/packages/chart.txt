@@ -162,6 +162,12 @@ A spec value overrides the matching `PlotChart` prop (`data`, `width`, `height`,
 Each geom inherits the spec's `x`/`y`/`color`/`fill` unless it names its own, plus its
 `stack`/`orientation` under `options`. A geom's own fields sit on it directly (`{ type: 'bar', x, y, fill }`); there is no `channels` wrapper.
 
+Scale kind is inferred from the values' own type: actual numbers are continuous, everything
+else — including numeric-looking strings like `"06"` or `"2024"` — is a band category. Force it
+with `xType`/`yType` (`'band' | 'continuous'`) on the spec when the type alone is not what you
+mean, e.g. `xType: 'continuous'` for a line over numeric-string years. A `heatmap` geom always
+bands both axes, since a cell is drawn from each scale's bandwidth.
+
 ## Plot State (advanced)
 
 `PlotState` is the reactive state `PlotChart` publishes on the `'plot-state'` context. It is a

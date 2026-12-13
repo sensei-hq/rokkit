@@ -82,6 +82,14 @@ export class PlotState {
 	get continuousCategory() {
 		return this.config.continuousCategory
 	}
+	/** The caller's x-axis kind ahead of inference ('band' | 'continuous', #229). */
+	get xType() {
+		return this.config.xType
+	}
+	/** The caller's y-axis kind ahead of inference ('band' | 'continuous', #229). */
+	get yType() {
+		return this.config.yType
+	}
 	/** Pin the axis crossing directly — also reachable through `update({ axisOrigin })`. */
 	get axisOrigin() {
 		return this.config.axisOrigin

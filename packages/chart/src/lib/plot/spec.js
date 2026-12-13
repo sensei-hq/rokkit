@@ -33,6 +33,8 @@ export const PLOT_CONFIG_FIELDS = [
 	['colorScheme', 'spec'],
 	['colorMidpoint', 'spec'],
 	['orientation', 'propFirst'],
+	['xType', 'specFirst'],
+	['yType', 'specFirst'],
 	['axisOrigin', 'specFirst'],
 	['axisOffset', 'specFirst'],
 	['sort', 'spec'],

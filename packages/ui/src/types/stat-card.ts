@@ -6,6 +6,9 @@ import type { Snippet } from 'svelte'
 /** The tone a number is read in; none (or `ink`) is the plain ink. */
 export type StatCardTone = 'ink' | 'accent' | 'danger' | 'warning' | 'success' | 'muted'
 
+/** The size of the value and label text; `md` is the base look. */
+export type StatCardSize = 'sm' | 'md' | 'lg'
+
 /** Props for the StatCard component. */
 export interface StatCardProps {
 	/** What the number counts. */
@@ -31,6 +34,13 @@ export interface StatCardProps {
 
 	/** The tone the value is read in. */
 	tone?: StatCardTone
+
+	/**
+	 * The size of the value and label text (`data-size`): `sm` for a narrow shell-band card
+	 * (18px value, 10px label), `md` the current look (24px/12px, the default when omitted),
+	 * `lg` one step up (30px/14px). Scales the value, label, and mark/icon; nothing else.
+	 */
+	size?: StatCardSize
 
 	/** Where the value leads, when something shows it. The whole card is the target. */
 	href?: string

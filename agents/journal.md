@@ -11722,3 +11722,37 @@ list through `parseSnippets` before writing. The demo-meta snapshot matched unch
   `defineDemo` strips it and leaves `snippets` out when a demo has no snippets.md.
 - Keep the schema in step with `DemoMeta` in types.ts — nothing generates it.
 - Red f828e5401 → green 12b2c0460. Gates: check 9515, e2e 291, lint 0/0, qlty 0.
+
+## 2026-12-13 — #229 numeric-string categories are band; heatmap bands both axes
+
+Branch `fix/heatmap-numeric-string-categories` → PR #231 (awaiting review, not merged).
+
+- Cause: `inferFieldType` / `buildUnifiedXScale` / `buildUnifiedYScale` counted any string
+  `Number()` could parse as continuous. A heatmap over `"06"`…`"15"` got a linear x scale —
+  no bandwidth, so `buildHeatmapMarks` fell back to `bwX = 0` and every cell drew width 0,
+  with generated numeric ticks over the labels.
+- Fix, all three layers in the issue: (1) respect the value type — continuous means every
+  present value is an actual number; strings stay band with their labels as the domain
+  (x, y, colour). Empty x data still degrades to a zero-extent linear scale (SparkState).
+  (2) `xType`/`yType` on the spec force the kind ahead of inference (`opts.type`/`opts.band`
+  on the builders; band wins). (3) A mounted `heatmap` geom bands both axes regardless —
+  precedence in `resolveFieldTypes` (OrientationState) + ScaleState `#bandY`.
+- Behaviour change for callers passing numeric strings expecting linear: pass numbers or
+  set `xType: 'continuous'`.
+- Red 69f4b9622 (7 failing, incl. the issue's exact repro rendered through `Plot`) → green
+  6aa08e15d. Chart suite 2034 passed, svelte-check 0/0, lint 0/0 on touched files.
+  `docs/llms/packages/chart.txt` states the inference rule + override.
+
+## 2026-12-13 — #228 StatCard size prop, through ShellStat
+
+Branch `feat/stat-card-size`.
+
+- `StatCardProps.size?: 'sm' | 'md' | 'lg'` (`StatCardSize`), rendered as `data-size` on both
+  root branches (destructured, so it never leaks as the button's own `size` attribute).
+  Base CSS scales value + label/head + mark/icon only: sm 18px/10px/12px, lg 30px/14px/16px;
+  md is the current look and needs no rule. Nothing else (padding, description) changes.
+- `ShellStat.size?: ShellStatSize` passes through `ScreenShell` to its card, so Sensei can
+  drop its app-level override for `size="sm"` on release.
+- Red c5a050574 → green. Gates: ui 1992, themes 333, app 153 passed; lint 0/0;
+  svelte-check ui+app 0/0 (ui dist rebuilt locally — app type-checks against it).
+  llms docs updated (`stat-card.txt`, `screen-shell.txt`).

@@ -97,3 +97,32 @@ a[data-stat-card-value]::after {
   line-height: 1rem;
   min-height: 1rem;
 }
+
+/* Size scales the value and label text only (#228): sm fits a narrow shell-band card where the
+   md value (24px) fills the card and its label wraps beside the mark; lg is one step up. md is
+   the base look above, so it needs no rule. */
+[data-stat-card][data-size='sm'] [data-stat-card-head] {
+  font-size: 0.625rem;
+}
+
+[data-stat-card][data-size='sm'] [data-stat-card-icon],
+[data-stat-card][data-size='sm'] [data-stat-card-mark] {
+  font-size: 0.75rem;
+}
+
+[data-stat-card][data-size='sm'] [data-stat-card-value] {
+  font-size: 1.125rem;
+}
+
+[data-stat-card][data-size='lg'] [data-stat-card-head] {
+  font-size: 0.875rem;
+}
+
+[data-stat-card][data-size='lg'] [data-stat-card-icon],
+[data-stat-card][data-size='lg'] [data-stat-card-mark] {
+  font-size: 1rem;
+}
+
+[data-stat-card][data-size='lg'] [data-stat-card-value] {
+  font-size: 1.875rem;
+}

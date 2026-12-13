@@ -81,6 +81,52 @@ describe('getFacetDomains', () => {
 	})
 })
 
+describe('getFacetDomains — zero baseline for baseline-drawn geoms (#230)', () => {
+	const sales = [
+		{ region: 'North', quarter: 'Q1', sales: 40 },
+		{ region: 'North', quarter: 'Q2', sales: 55 },
+		{ region: 'South', quarter: 'Q1', sales: 70 },
+		{ region: 'South', quarter: 'Q2', sales: 90 }
+	]
+
+	it('without the opt-in the y domain is the plain extent (unchanged contract)', () => {
+		const domains = getFacetDomains(splitByField(sales, 'region'), { x: 'quarter', y: 'sales' }, 'fixed')
+		expect(domains.get('North').yDomain).toEqual([40, 90])
+	})
+
+	it('fixed + includeZeroY extends the shared domain to 0, so the smallest bar has height', () => {
+		const domains = getFacetDomains(splitByField(sales, 'region'), { x: 'quarter', y: 'sales' }, 'fixed', {
+			includeZeroY: true
+		})
+		expect(domains.get('North').yDomain).toEqual([0, 90])
+		expect(domains.get('South').yDomain).toEqual([0, 90])
+	})
+
+	it('free_y + includeZeroY extends each panel domain to 0', () => {
+		const domains = getFacetDomains(splitByField(sales, 'region'), { x: 'quarter', y: 'sales' }, 'free_y', {
+			includeZeroY: true
+		})
+		expect(domains.get('North').yDomain).toEqual([0, 55])
+		expect(domains.get('South').yDomain).toEqual([0, 90])
+	})
+
+	it('extends upward to 0 when every value is negative (bars hang from zero)', () => {
+		const loss = sales.map((d) => ({ ...d, sales: -d.sales }))
+		const domains = getFacetDomains(splitByField(loss, 'region'), { x: 'quarter', y: 'sales' }, 'fixed', {
+			includeZeroY: true
+		})
+		expect(domains.get('North').yDomain).toEqual([-90, 0])
+	})
+
+	it('leaves an empty extent untouched instead of inventing a domain', () => {
+		const panels = splitByField([{ region: 'North', quarter: 'Q1' }], 'region')
+		const domains = getFacetDomains(panels, { x: 'quarter', y: 'sales' }, 'fixed', {
+			includeZeroY: true
+		})
+		expect(domains.get('North').yDomain).toEqual([undefined, undefined])
+	})
+})
+
 describe('getFacetDomains — free categorical x', () => {
 	it('gives each panel only its own categories when x is free and categorical', () => {
 		// The categorical + free-x combination is a distinct branch: a numeric free-x

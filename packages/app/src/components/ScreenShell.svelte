@@ -251,6 +251,7 @@
 							label={stat.title}
 							value={stat.value}
 							tone={stat.tone}
+							size={stat.size}
 							description={stat.description}
 							reserveDescription={reserve}
 							span={statSpan(stat)}

@@ -139,6 +139,23 @@ describe('stat card theme CSS', () => {
 		).toBe(true)
 	})
 
+	it('scales value and label text by data-size, leaving md at the base sizes (#228)', () => {
+		const rule = (selector, size) =>
+			rulesFor('base/stat-card.css', selector).filter((r) => r.includes(`[data-size='${size}']`))
+		// sm: a narrow shell-band card — value 24px → 18px, label 12px → 10px, mark/icon 13px → 12px.
+		expect(rule('[data-stat-card-value]', 'sm').join('}')).toMatch(/font-size:\s*1\.125rem/)
+		expect(rule('[data-stat-card-head]', 'sm').join('}')).toMatch(/font-size:\s*0\.625rem/)
+		expect(rule('[data-stat-card-icon]', 'sm').join('}')).toMatch(/font-size:\s*0\.75rem/)
+		expect(rule('[data-stat-card-mark]', 'sm').join('}')).toMatch(/font-size:\s*0\.75rem/)
+		// lg: value 30px, label 14px, mark/icon 16px.
+		expect(rule('[data-stat-card-value]', 'lg').join('}')).toMatch(/font-size:\s*1\.875rem/)
+		expect(rule('[data-stat-card-head]', 'lg').join('}')).toMatch(/font-size:\s*0\.875rem/)
+		expect(rule('[data-stat-card-icon]', 'lg').join('}')).toMatch(/font-size:\s*1rem/)
+		expect(rule('[data-stat-card-mark]', 'lg').join('}')).toMatch(/font-size:\s*1rem/)
+		// md is the base look: no md rule may drift from it.
+		expect(rule('[data-stat-card-value]', 'md')).toEqual([])
+	})
+
 	it.each(STYLES)('%s colours the mark, the description, hover and the pressed state', (style) => {
 		const css = declarations(`${style}/stat-card.css`)
 		for (const hook of [

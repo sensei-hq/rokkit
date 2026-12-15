@@ -2,14 +2,18 @@
 	import type { Snippet } from 'svelte'
 	import { splitByField, getFacetDomains, BASELINE_Y_GEOMS } from './lib/plot/facet.js'
 	import { distinct } from './lib/brewing/colors.js'
-	import type { GeomSpec, PlotHelpers } from './lib/plot/types.js'
+	import { specGeomProps } from './lib/plot/spec.js'
+	import type { GeomSpec, PlotHelpers, PlotSpec } from './lib/plot/types.js'
 	import PlotPanel from './FacetPlot/Panel.svelte'
 
 	type Facet = { by: string; cols?: number; scales?: 'fixed' | 'free' | 'free_x' | 'free_y' }
 
 	type Props = {
 		data?: Record<string, unknown>[]
-		facet: Facet
+		/** A PlotChart spec with `facet`: every field reaches each panel (#237). The props below
+		 *  build the same spec when there is none. */
+		spec?: PlotSpec
+		facet?: Facet
 		x?: string
 		y?: string
 		color?: string
@@ -26,13 +30,19 @@
 		height?: number
 		mode?: 'light' | 'dark'
 		grid?: boolean
+		axes?: boolean
 		legend?: boolean
+		animate?: boolean
+		tooltip?: boolean
+		zoom?: boolean
+		selectable?: boolean
 		children?: Snippet
 	}
 
 	let {
 		data = [],
-		facet,
+		spec = undefined,
+		facet = undefined,
 		x,
 		y,
 		fill = undefined,
@@ -49,7 +59,12 @@
 		height = 300,
 		mode = undefined,
 		grid = true,
+		axes = true,
 		legend = false,
+		animate = true,
+		tooltip = false,
+		zoom = false,
+		selectable = false,
 		children
 	}: Props = $props()
 
@@ -70,18 +85,50 @@
 				]
 	)
 
-	const panels = $derived(splitByField(data, facet.by))
-	const scales = $derived(facet.scales ?? 'fixed')
+	// The spec each panel draws: the caller's own, else one built from the props.
+	const plotSpec = $derived(
+		spec
+			? { ...spec, geoms: spec.geoms ?? [] }
+			: { x, y, color: colorChannel, geoms: effectiveGeoms }
+	)
+	const rows = $derived(spec?.data ?? data)
+	const facetOf = $derived(spec?.facet ?? facet ?? { by: '' })
+	const xField = $derived(plotSpec.x)
+	const yField = $derived(plotSpec.y)
+
+	const panels = $derived(splitByField(rows, facetOf.by))
+	const scales = $derived(facetOf.scales ?? 'fixed')
 	// Baseline-drawn geoms measure from zero; a fixed facet domain must include it (#230).
-	const includeZeroY = $derived(effectiveGeoms.some((g) => BASELINE_Y_GEOMS.includes(g.type)))
+	const includeZeroY = $derived(plotSpec.geoms.some((g) => BASELINE_Y_GEOMS.includes(g.type)))
+	// A stacked geom reaches its column total in each panel (#237): its channels name the stack.
+	const stack = $derived.by(() => {
+		for (const geom of plotSpec.geoms) {
+			const props = specGeomProps(geom, plotSpec)
+			const { stack: stacked, position } = props.options ?? {}
+			if (!stacked && position !== 'stack' && position !== 'fill') continue
+			const { x, color, fill, group, pattern } = props
+			return {
+				channels: { x, color, fill, group, pattern },
+				position: position === 'fill' ? ('fill' as const) : ('stack' as const)
+			}
+		}
+		return undefined
+	})
 	const domains = $derived(
-		x && y ? getFacetDomains(panels, { x, y }, scales, { includeZeroY }) : new Map()
+		xField && yField
+			? getFacetDomains(panels, { x: xField, y: yField }, scales, {
+					includeZeroY,
+					stack,
+					xType: plotSpec.xType
+				})
+			: new Map()
 	)
 
 	// Global color domain ensures the same value maps to the same color in every panel.
-	const colorDomain = $derived(colorChannel ? distinct(data, colorChannel) : undefined)
+	const colorField = $derived(plotSpec.color ?? plotSpec.fill)
+	const colorDomain = $derived(colorField ? distinct(rows, colorField) : undefined)
 
-	const cols = $derived(facet.cols ?? Math.min(panels.size, 3))
+	const cols = $derived(facetOf.cols ?? Math.min(panels.size, 3))
 	const pw = $derived(panelWidth ?? Math.floor(width / cols))
 	const ph = $derived(panelHeight ?? height)
 </script>
@@ -92,19 +139,21 @@
 			<div data-facet-title>{facetValue}</div>
 			<PlotPanel
 				data={panelData}
-				{x}
-				{y}
-				color={colorChannel}
-				geoms={effectiveGeoms}
+				spec={plotSpec}
 				{helpers}
 				width={pw}
 				height={ph}
 				{mode}
 				{grid}
+				{axes}
 				legend={false}
-				xDomain={domains.get(facetValue)?.xDomain}
-				yDomain={domains.get(facetValue)?.yDomain}
-				{colorDomain}
+				{animate}
+				{tooltip}
+				{zoom}
+				{selectable}
+				xDomain={plotSpec.xDomain ?? domains.get(facetValue)?.xDomain}
+				yDomain={plotSpec.yDomain ?? domains.get(facetValue)?.yDomain}
+				colorDomain={plotSpec.colorDomain ?? colorDomain}
 			>
 				<!-- Render caller-supplied geoms inside every panel (each gets its own PlotState context) -->
 				{@render children?.()}

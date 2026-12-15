@@ -399,6 +399,13 @@ Splits data by a categorical field, one `PlotChart` panel per distinct value.
 `scales`: `'fixed'` (shared x+y), `'free'` (per-panel x+y), `'free_x'`, `'free_y'`.
 `getFacetDomains()` pre-computes global extents for `fixed`.
 
+`FacetPlot` also takes a full `spec` (with `facet`) and the `PlotChart` pass-through props
+(`axes`, `grid`, `animate`, `tooltip`, `zoom`, `selectable`, `mode`). Each panel's spec is
+`{ ...spec, data: panelRows, xDomain, yDomain, colorDomain }`, so every spec option reaches
+the panel (#237). Domains: baseline geoms include zero (#230); a stacked geom sizes y by
+`stackDomain` per panel — the builder's own rule — and a fixed domain spans the tallest panel;
+`spec.xType` decides band vs numeric x.
+
 ---
 
 ## CrossFilter

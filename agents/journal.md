@@ -11779,3 +11779,40 @@ All open GitHub issues resolved and merged to develop: #229 via #231, #228 via #
 failed #231 first run on `PlotState.svelte.js` 96.72% — the new `xType`/`yType` getters
 were uncovered; pinning them in the PlotState update-contract table restored 100%.
 New public getters on a 100%-coverage file need a table row, not just integration tests.
+
+## 2026-12-13 — Release v1.16.3 (patch)
+
+`release/v1.16.3` → PR #235 to main → tag `v1.16.3` on bump commit 19b260479 → publish
+workflow (run 49170453838) shipped all 15 packages to npm (provenance); GitHub release
+created by changelogithub. This repo has no CHANGELOG.md — release notes are generated.
+
+Contents since v1.16.2: #229 numeric-string categories are band + `xType`/`yType` + heatmap
+bands both axes (#231); #228 StatCard `size` through ShellStat (#232); #230 facet y domain
+includes zero for bar/area (#233).
+
+Gates: `bun run check` green on develop (9549 passed, 1 skipped; lint/types/svelte/builds
+0/0); config lockfile spec green after bump. Shipped-artifact proof in two layers: local
+`prepublishOnly` dist repros for #228/#229/#230 all pass, `bun pm pack` + check-pins OK,
+and the published `@rokkit/chart@1.16.3` installed from npm into a scratch dir passes the
+#229/#230 repros. npm `latest` = 1.16.3 for all 15 packages (propagation lagged a few
+minutes for chart — an E404 right after publish is not a failure; check the run log's
+`+ @rokkit/<pkg>@1.16.3` lines). Main synced back into develop here (history reunion +
+this entry); direct pushes to develop are hook-rejected, so docs ride the sync PR.
+
+## 2026-12-15 — #237 FacetPlot forwards the full spec
+
+Filed from booksmith (small multiples drawn at build time). Branch `fix/facet-full-spec`.
+
+- Cause: `FacetPlot/Panel.svelte` built each panel's spec from `data/x/y/color/geoms` and the
+  facet domains only — `stack`, `xType`/`yType`, labels … and the Plot props `axes`, `animate`,
+  `tooltip`, `zoom`, `selectable` never reached a panel (a stacked spec drew side by side).
+- Fix: `FacetPlot` takes `spec` (with `facet`) plus the pass-through props; each panel draws
+  `{ ...spec, data, xDomain, yDomain, colorDomain }` (a spec's own domains win). The prop form
+  still builds the same spec. `getFacetDomains` gains `stack` (per-panel `stackDomain` — the
+  builder's own rule; fixed mode spans the tallest panel, never sums across panels) and `xType`
+  (band keeps numeric x categorical). `facet` is optional when `spec.facet` is given.
+- Red 569052fe7 → green 28d1114c8; coverage pin 99de81d2a keeps facet.js at 100%. Chart suite
+  2056 passed; lint 0/0; svelte-check 0/0. Verified downstream: booksmith's facet drawing swapped
+  to FacetPlot passes its 16 chart tests + 101 e2e on the patched dist (3 fail on 1.16.3).
+- Not in scope: a geom-level `{ type: 'bar', stack: true }` is not a stack anywhere (PlotChart
+  included) — stacking is `spec.stack` or a geom's `options.stack`.

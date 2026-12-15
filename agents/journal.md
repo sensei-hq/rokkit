@@ -11816,3 +11816,15 @@ Filed from booksmith (small multiples drawn at build time). Branch `fix/facet-fu
   to FacetPlot passes its 16 chart tests + 101 e2e on the patched dist (3 fail on 1.16.3).
 - Not in scope: a geom-level `{ type: 'bar', stack: true }` is not a stack anywhere (PlotChart
   included) — stacking is `spec.stack` or a geom's `options.stack`.
+
+## 2026-12-15 — Release v1.16.4 (patch)
+
+`release/v1.16.4` → PR #239 to main → tag `v1.16.4` on bump commit e212b12a7 → publish workflow
+(run 49596062472) shipped all 15 packages to npm. Contents since v1.16.3: #237 FacetPlot forwards
+the full spec and Plot props to every panel; stacked facet domains; spec.xType on facet x (#238).
+
+Gates: `bun run check` green on the release branch (9559 passed, 1 skipped); config lockfile
+spec green after bump; release PR CI green. Bumped with `bumpp patch --no-tag --no-push` so the
+tag lands on the bump commit only after it is on main. npm propagation lagged ~3 minutes for
+`@rokkit/data` (E404, then visible) — downstream `bun install` failed until it appeared.
+Downstream: booksmith moved its facet drawing onto FacetPlot at 1.16.4 (sensei-hq/booksmith#24).

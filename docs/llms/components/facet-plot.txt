@@ -20,12 +20,33 @@ import { FacetPlot } from '@rokkit/chart'
 />
 ```
 
+Or hand it the same `spec` a `PlotChart` takes, with `facet` in it. Every spec field — `stack`, `xType`/`yType`, `labels`, `orientation` … — reaches each panel:
+
+```svelte
+<FacetPlot
+  spec={{
+    data: arrivals,
+    facet: { by: 'quay', cols: 2 },
+    x: 'month',
+    y: 'ships',
+    fill: 'kind',
+    stack: true,
+    geoms: [{ type: 'bar' }]
+  }}
+  axes={false}
+  animate={false}
+/>
+```
+
+A stacked spec scales every panel to the tallest stack total (summed within its panel), so no stack is cut off. A spec's own `xDomain` / `yDomain` / `colorDomain` override the shared ones.
+
 ## Props
 
 | Prop | Type | Default | Description |
 |------|------|---------|-------------|
-| `data` | `Object[]` | `[]` | Full dataset — split into panels by the facet field |
-| `facet` | `{ by, cols?, scales? }` | — | **Required.** Facet configuration |
+| `spec` | `PlotSpec` | — | A `PlotChart` spec with `facet`; when given, its fields win over the props below |
+| `data` | `Object[]` | `[]` | Full dataset — split into panels by the facet field (`spec.data` wins) |
+| `facet` | `{ by, cols?, scales? }` | — | Facet configuration — required unless `spec.facet` is set |
 | `x` | `string` | — | Field for the X axis |
 | `y` | `string` | — | Field for the Y axis |
 | `fill` | `string` | — | Field for color assignment (consistent across panels) |
@@ -35,6 +56,11 @@ import { FacetPlot } from '@rokkit/chart'
 | `panelWidth` | `number` | — | Override per-panel width (takes precedence over `width / cols`) |
 | `panelHeight` | `number` | — | Override per-panel height |
 | `grid` | `boolean` | `true` | Show gridlines in each panel |
+| `axes` | `boolean` | `true` | Draw each panel's axes |
+| `animate` | `boolean` | `true` | Animate marks (as `PlotChart`); `false` for static rendering |
+| `tooltip` | `boolean` | `false` | Tooltips in each panel |
+| `zoom` | `boolean` | `false` | Zoom in each panel |
+| `selectable` | `boolean` | `false` | Selectable marks in each panel |
 | `legend` | `boolean` | `false` | Show color legend (rendered below the grid) |
 | `mode` | `'light' \| 'dark'` | `'light'` | Color palette mode |
 

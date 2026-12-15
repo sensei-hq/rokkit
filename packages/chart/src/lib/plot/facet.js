@@ -1,4 +1,5 @@
 import { extent } from 'd3-array'
+import { stackDomain } from './domains.js'
 
 /**
  * Splits data into a Map of panels keyed by facet field value.
@@ -27,16 +28,41 @@ function withZeroBaseline([lo, hi]) {
 }
 
 /**
+ * The y extent of one panel's rows: a stacked bar reaches its column total (the builder's own
+ * rule, `stackDomain`), anything else the plain extent of its values.
+ *
+ * @param {Object[]} rows
+ * @param {string} yf
+ * @param {{ channels: Record<string, string|undefined>, position?: 'stack'|'fill' } | undefined} stack
+ */
+function valueExtent(rows, yf, stack) {
+	const stacked = stack ? stackDomain(rows, { ...stack.channels, y: yf }, stack.position) : null
+	return stacked ?? extent(rows, (d) => Number(d[yf]))
+}
+
+/** The union of numeric extents, ignoring empty ones. */
+function unionExtent(extents) {
+	const present = extents.filter(([lo]) => lo !== undefined)
+	if (present.length === 0) return [undefined, undefined]
+	return [Math.min(...present.map(([lo]) => lo)), Math.max(...present.map(([, hi]) => hi))]
+}
+
+/**
  * Computes x/y domains for each panel.
  *
  * A fixed domain handed to a panel overrides the zero baseline a single plot would apply, so
  * baseline-drawn geoms (bar, area) need the caller to ask for `includeZeroY` (#230) — otherwise
  * the smallest bar measures from the data minimum and draws with no height.
  *
+ * A stacked bar reaches its column total, so a stacking caller passes `stack` (#237): each
+ * panel's stacks are summed within that panel, and a fixed domain spans the tallest of them.
+ * `xType` forces the x domain kind as it does a single plot's scale: 'band' keeps numeric x
+ * values as categories, 'continuous' reads numeric strings as numbers.
+ *
  * @param {Map<unknown, Object[]>} panels
  * @param {{ x: string, y: string }} channels
  * @param {'fixed'|'free'|'free_x'|'free_y'} scalesMode
- * @param {{ includeZeroY?: boolean }} [opts]
+ * @param {{ includeZeroY?: boolean, stack?: { channels: Record<string, string|undefined>, position?: 'stack'|'fill' }, xType?: 'band'|'continuous' }} [opts]
  * @returns {Map<unknown, { xDomain: unknown[], yDomain: [number, number] }>}
  */
 export function getFacetDomains(panels, channels, scalesMode = 'fixed', opts = {}) {
@@ -44,29 +70,30 @@ export function getFacetDomains(panels, channels, scalesMode = 'fixed', opts = {
 	const { x: xf, y: yf } = channels
 	const allData = [...panels.values()].flat()
 
-	// Determine if x is categorical (string) or numeric
+	// Categorical (band) or numeric x: the spec's xType first, else the values' own type
 	const sampleXVal = allData.find((d) => d[xf] !== null && d[xf] !== undefined)?.[xf]
-	const xIsCategorical = typeof sampleXVal === 'string'
+	const xIsCategorical = opts.xType ? opts.xType === 'band' : typeof sampleXVal === 'string'
+	const xDomainOf = (rows) =>
+		xIsCategorical ? [...new Set(rows.map((d) => d[xf]))] : extent(rows, (d) => Number(d[xf]))
+
+	const panelY = new Map(
+		[...panels.entries()].map(([key, rows]) => [key, valueExtent(rows, yf, opts.stack)])
+	)
+	const withBaseline = (domain) => (includeZeroY ? withZeroBaseline(domain) : domain)
 
 	// Global domains (for fixed mode)
-	const globalXDomain = xIsCategorical
-		? [...new Set(allData.map((d) => d[xf]))]
-		: extent(allData, (d) => Number(d[xf]))
-	const rawGlobalY = extent(allData, (d) => Number(d[yf]))
-	const globalYDomain = includeZeroY ? withZeroBaseline(rawGlobalY) : rawGlobalY
+	const globalXDomain = xDomainOf(allData)
+	const globalYDomain = withBaseline(
+		opts.stack ? unionExtent([...panelY.values()]) : extent(allData, (d) => Number(d[yf]))
+	)
 
 	const result = new Map()
 	for (const [key, rows] of panels.entries()) {
 		const freeX = scalesMode === 'free' || scalesMode === 'free_x'
 		const freeY = scalesMode === 'free' || scalesMode === 'free_y'
 
-		const xDomain = freeX
-			? xIsCategorical
-				? [...new Set(rows.map((d) => d[xf]))]
-				: extent(rows, (d) => Number(d[xf]))
-			: globalXDomain
-		const rawYDomain = freeY ? extent(rows, (d) => Number(d[yf])) : globalYDomain
-		const yDomain = freeY && includeZeroY ? withZeroBaseline(rawYDomain) : rawYDomain
+		const xDomain = freeX ? xDomainOf(rows) : globalXDomain
+		const yDomain = freeY ? withBaseline(panelY.get(key)) : globalYDomain
 
 		result.set(key, { xDomain, yDomain })
 	}

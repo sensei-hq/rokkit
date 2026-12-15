@@ -90,31 +90,50 @@ describe('getFacetDomains — zero baseline for baseline-drawn geoms (#230)', ()
 	]
 
 	it('without the opt-in the y domain is the plain extent (unchanged contract)', () => {
-		const domains = getFacetDomains(splitByField(sales, 'region'), { x: 'quarter', y: 'sales' }, 'fixed')
+		const domains = getFacetDomains(
+			splitByField(sales, 'region'),
+			{ x: 'quarter', y: 'sales' },
+			'fixed'
+		)
 		expect(domains.get('North').yDomain).toEqual([40, 90])
 	})
 
 	it('fixed + includeZeroY extends the shared domain to 0, so the smallest bar has height', () => {
-		const domains = getFacetDomains(splitByField(sales, 'region'), { x: 'quarter', y: 'sales' }, 'fixed', {
-			includeZeroY: true
-		})
+		const domains = getFacetDomains(
+			splitByField(sales, 'region'),
+			{ x: 'quarter', y: 'sales' },
+			'fixed',
+			{
+				includeZeroY: true
+			}
+		)
 		expect(domains.get('North').yDomain).toEqual([0, 90])
 		expect(domains.get('South').yDomain).toEqual([0, 90])
 	})
 
 	it('free_y + includeZeroY extends each panel domain to 0', () => {
-		const domains = getFacetDomains(splitByField(sales, 'region'), { x: 'quarter', y: 'sales' }, 'free_y', {
-			includeZeroY: true
-		})
+		const domains = getFacetDomains(
+			splitByField(sales, 'region'),
+			{ x: 'quarter', y: 'sales' },
+			'free_y',
+			{
+				includeZeroY: true
+			}
+		)
 		expect(domains.get('North').yDomain).toEqual([0, 55])
 		expect(domains.get('South').yDomain).toEqual([0, 90])
 	})
 
 	it('extends upward to 0 when every value is negative (bars hang from zero)', () => {
 		const loss = sales.map((d) => ({ ...d, sales: -d.sales }))
-		const domains = getFacetDomains(splitByField(loss, 'region'), { x: 'quarter', y: 'sales' }, 'fixed', {
-			includeZeroY: true
-		})
+		const domains = getFacetDomains(
+			splitByField(loss, 'region'),
+			{ x: 'quarter', y: 'sales' },
+			'fixed',
+			{
+				includeZeroY: true
+			}
+		)
 		expect(domains.get('North').yDomain).toEqual([-90, 0])
 	})
 
@@ -158,5 +177,51 @@ describe('getFacetDomains — free categorical x', () => {
 		const domains = getFacetDomains(panels, { x: 'cat', y: 'v' }, 'fixed')
 
 		expect(domains.get('p1').xDomain).toEqual(['a', 'c'])
+	})
+})
+
+describe('getFacetDomains — stacked bars (#237)', () => {
+	const rows = [
+		{ quay: 'N', month: 'Jan', kind: 'bulk', ships: 2 },
+		{ quay: 'N', month: 'Jan', kind: 'box', ships: 3 },
+		{ quay: 'S', month: 'Jan', kind: 'bulk', ships: 6 },
+		{ quay: 'S', month: 'Jan', kind: 'box', ships: 7 }
+	]
+	const panels = splitByField(rows, 'quay')
+	const stack = { channels: { x: 'month', y: 'ships', fill: 'kind' }, position: 'stack' }
+
+	it('a fixed y domain reaches the tallest panel’s stack total, not the sum across panels', () => {
+		const domains = getFacetDomains(panels, { x: 'month', y: 'ships' }, 'fixed', { stack })
+
+		expect(domains.get('N').yDomain).toEqual([0, 13])
+		expect(domains.get('S').yDomain).toEqual([0, 13])
+	})
+
+	it('a free y domain reaches each panel’s own stack total', () => {
+		const domains = getFacetDomains(panels, { x: 'month', y: 'ships' }, 'free_y', { stack })
+
+		expect(domains.get('N').yDomain).toEqual([0, 5])
+		expect(domains.get('S').yDomain).toEqual([0, 13])
+	})
+
+	it('a 100% stack spans 0 to 1', () => {
+		const fill = { ...stack, position: 'fill' }
+		const domains = getFacetDomains(panels, { x: 'month', y: 'ships' }, 'fixed', { stack: fill })
+
+		expect(domains.get('N').yDomain).toEqual([0, 1])
+	})
+
+	it('an xType of band keeps numeric x values as categories', () => {
+		const years = splitByField(
+			[
+				{ t: 'A', year: 2022, v: 1 },
+				{ t: 'A', year: 2024, v: 2 },
+				{ t: 'A', year: 2023, v: 3 }
+			],
+			't'
+		)
+		const domains = getFacetDomains(years, { x: 'year', y: 'v' }, 'fixed', { xType: 'band' })
+
+		expect(domains.get('A').xDomain).toEqual([2022, 2024, 2023])
 	})
 })

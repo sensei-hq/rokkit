@@ -211,6 +211,15 @@ describe('getFacetDomains — stacked bars (#237)', () => {
 		expect(domains.get('N').yDomain).toEqual([0, 1])
 	})
 
+	it('a stack over panels with no values keeps the empty extent', () => {
+		const blank = splitByField([{ quay: 'N', month: 'Jan', kind: 'bulk', ships: 'n/a' }], 'quay')
+		const domains = getFacetDomains(blank, { x: 'month', y: 'ships' }, 'fixed', {
+			stack: { channels: { x: 'month' }, position: 'stack' }
+		})
+
+		expect(domains.get('N').yDomain).toEqual([undefined, undefined])
+	})
+
 	it('an xType of band keeps numeric x values as categories', () => {
 		const years = splitByField(
 			[

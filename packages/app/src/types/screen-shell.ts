@@ -9,6 +9,7 @@
 import type { Snippet } from 'svelte'
 import type { HTMLAttributes } from 'svelte/elements'
 import type { ToolbarItem } from '@rokkit/ui'
+import type { FormSchema } from '@rokkit/forms'
 
 // =============================================================================
 // Attribute passthrough
@@ -167,7 +168,7 @@ export interface FilterApi {
 
 /** A filter band drawn by `@rokkit/forms` FormRenderer; `actions` are its toolbar. */
 export interface FilterSchema {
-	schema: Record<string, unknown>
+	schema: FormSchema
 	layout: Record<string, unknown>
 	actions?: ShellAction[]
 }

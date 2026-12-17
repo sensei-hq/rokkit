@@ -5,6 +5,32 @@ import { getSchemaWithLayout } from '../fields.js'
 /** A non-null object. */
 const isObject = (value) => Boolean(value) && typeof value === 'object'
 
+/**
+ * The supported schema shape is a JSON-Schema object (`{ type, properties, required }`) —
+ * `findAttributeByPath` walks `properties`. Null (derive from data), empty objects, and
+ * typeless-but-propertyless degenerates like `{ type: 'object' }` pass silently; an array,
+ * a flat `{ field: {...} }` map, or a non-object cannot merge and would degrade every
+ * field to a plain text input, so say so with the expected shape named (#245).
+ */
+function isSupportedSchemaShape(value) {
+	if (value === null || value === undefined) return true
+	if (!isObject(value) || Array.isArray(value)) return false
+	return Object.keys(value).length === 0 || 'properties' in value || 'type' in value
+}
+
+function warnUnsupportedSchema(value) {
+	if (isSupportedSchemaShape(value)) return
+	const received = Array.isArray(value) ? 'array' : typeof value
+	// eslint-disable-next-line no-console -- a dev warning is the point (#245)
+	console.warn(
+		`[@rokkit/forms] Unsupported schema (${received}): expected a JSON-Schema object ` +
+			`({ type: 'object', properties: { ... }, required: [...] }) or null to derive from data. ` +
+			`Array/flat schemas cannot merge — every field falls back to a plain text input and ` +
+			`required/placeholder/options are dropped. Convert field descriptors to a properties ` +
+			`object keyed by name (multiline: type 'string' with props { 'x-multiline': true }).`
+	)
+}
+
 const hasFields = (schema) =>
 	isObject(schema) && isObject(schema.properties) && Object.keys(schema.properties).length > 0
 
@@ -31,7 +57,7 @@ export class FormDefinition {
 
 	/**
 	 * @param {import('./FormValues.svelte.js').FormValues} values
-	 * @param {Object|null} schema
+	 * @param {import('../schema-types.js').FormSchema|null} schema
 	 * @param {Object|null} layout
 	 */
 	constructor(values, schema, layout) {
@@ -44,6 +70,7 @@ export class FormDefinition {
 		return this.#schema
 	}
 	set schema(value) {
+		warnUnsupportedSchema(value)
 		this.#schema = value ?? deriveSchemaFromValue(this.#values.data)
 		if (!hasElements(this.#layout)) this.#layout = deriveLayoutFromSchema(this.#schema)
 	}

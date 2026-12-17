@@ -36,7 +36,7 @@ export class FormBuilder {
 
 	/**
 	 * @param {Record<string, unknown>} [data={}] - Initial data object
-	 * @param {Object|null} [schema=null] - Schema; derived from the data when omitted
+	 * @param {import('./schema-types.js').FormSchema|null} [schema=null] - JSON-Schema object ({ type, properties, required }); derived from the data when omitted. Array/flat shapes are unsupported: they warn and every field falls back to a plain text input (see FormDefinition)
 	 * @param {Object|null} [layout=null] - Layout; derived from the schema, else the data, when omitted
 	 * @param {Object<string, import('./lookup.svelte.js').LookupConfig>} [lookups={}] - Lookup configurations
 	 */

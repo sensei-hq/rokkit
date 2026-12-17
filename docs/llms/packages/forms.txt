@@ -92,7 +92,7 @@ messages are keyed by the bare path.
 | Parameter | Type | Default | Description |
 |-----------|------|---------|-------------|
 | `data` | `Object` | `{}` | Initial form data |
-| `schema` | `Object\|null` | `null` | JSON Schema definition (auto-derived from data when null) |
+| `schema` | `FormSchema\|null` | `null` | JSON-Schema object (`{type, properties, required}`; auto-derived from data when null). Array/flat shapes are unsupported — they warn in dev and every field falls back to a plain text input |
 | `layout` | `Object\|null` | `null` | Layout definition (when null: derived from the schema if it declares fields, else from the data) |
 | `lookups` | `Object` | `{}` | Lookup configurations keyed by field path |
 
@@ -163,7 +163,7 @@ Each entry in `builder.elements` has this structure:
 
 ## Schema Definition
 
-A JSON Schema-like object defining field types and constraints:
+A JSON Schema-like object defining field types and constraints. The schema MUST be this object shape — `findAttributeByPath` walks `properties` by scope, so an array of field descriptors or a flat `{field: {...}}` map cannot merge (dev warning; fields fall back to plain text inputs with labels from their paths). Convert descriptors to `properties` keyed by field name, list required fields on the parent object (or `required: true` on the field), and render multiline strings as `type: 'string'` with `props: { 'x-multiline': true }` — input-type names like `'textarea'` are not schema types:
 
 ```js
 const schema = {

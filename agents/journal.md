@@ -11828,3 +11828,23 @@ spec green after bump; release PR CI green. Bumped with `bumpp patch --no-tag --
 tag lands on the bump commit only after it is on main. npm propagation lagged ~3 minutes for
 `@rokkit/data` (E404, then visible) — downstream `bun install` failed until it appeared.
 Downstream: booksmith moved its facet drawing onto FacetPlot at 1.16.4 (sensei-hq/booksmith#24).
+
+## 2026-12-16 — #245 schema is a JSON-Schema object, typed and loud
+
+Branch `fix/form-schema-types`. Live debugging in relay: an array schema (field-descriptor
+list, cast around the `Record<string, unknown>` prop type) merges nothing —
+`findAttributeByPath` walks `schema.properties`, so the merge throws, `buildElements`
+catches, and every field silently degrades to a plain text input (path labels, no
+required/x-multiline/placeholder). Probe-verified before fixing.
+
+- New `lib/schema-types.ts`: `FormSchema` (required `properties`, parent `required`
+  list) + `FormFieldSchema` (`x-multiline` under `props`). `FormRenderer.schema` and
+  the `FormBuilder`/`FormDefinition` surfaces take it; arrays/flat/`{}` are compile
+  errors (pass `null` to derive). `ArrayEditor` normalizes its item schema's optional
+  `properties` at the call site. Type fixture `spec/schema-types.ts` +
+  `tsconfig.spec.json`, gated by the package `check:types`.
+- `FormDefinition` setter warns `[@rokkit/forms] Unsupported schema (array): expected
+  a JSON-Schema object …` for arrays/flat/non-objects (null/`{}`/`type`-only pass);
+  the plain-element fallback still renders. Red 95267bed8 → green. Gates: forms specs
+  854 passed, svelte-check forms + learn 0/0, `check:types` (incl. fixture) clean,
+  forms build emits the new types.

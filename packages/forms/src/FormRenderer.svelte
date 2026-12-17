@@ -11,6 +11,7 @@
 	import { FormBuilder } from './lib/builder.svelte.js'
 	import type { LookupConfig } from './lib/lookup.svelte.js'
 	import { defaultRenderers } from './lib/renderers.js'
+	import type { FormSchema } from './lib/schema-types.js'
 	import DisplayTable from './display/DisplayTable.svelte'
 	import DisplayCardGrid from './display/DisplayCardGrid.svelte'
 	import DisplaySection from './display/DisplaySection.svelte'
@@ -44,7 +45,12 @@
 		builder?: FormBuilder
 		/** Direct data prop (alternative to builder) */
 		data?: Record<string, unknown>
-		schema?: Record<string, unknown> | null
+		/**
+		 * JSON-Schema object ({ type, properties, required }) — the only supported
+		 * shape; arrays/flat objects cannot merge and fall back to plain text inputs
+		 * (with a dev warning). Null derives the schema from `data`.
+		 */
+		schema?: FormSchema | null
 		layout?: Record<string, unknown> | null
 		/** Lookup configurations */
 		lookups?: Record<string, LookupConfig>

@@ -1,0 +1,79 @@
+/**
+ * CardList - Zen-Sumi Theme Styles
+ *
+ * The relay prototype's look, restated in List's vocabulary: paper-soft cards with a
+ * paper-edge frame, small-caps headers, paper-mute hover wash, and the ink/paper
+ * inversion on the active row. Resting rows step down to ink-mute in dark mode only,
+ * exactly as zen-sumi List rows do. No shadows, no gradients.
+ */
+
+/* =============================================================================
+   Card stack + group cards
+   ============================================================================= */
+
+[data-style='zen-sumi'] [data-cardlist] {
+  @apply text-ink;
+}
+
+[data-style='zen-sumi'] [data-cardlist-group] {
+  @apply bg-paper-soft border-paper-edge;
+}
+
+/* A top-level leaf is its own card — the compound selector outranks the row
+   rules below (a loose leaf is also a [data-cardlist-item]) */
+[data-style='zen-sumi'] [data-cardlist-item][data-cardlist-loose] {
+  @apply bg-paper-soft border-paper-edge;
+}
+
+/* =============================================================================
+   Group header
+   ============================================================================= */
+
+[data-style='zen-sumi'] [data-cardlist-toggle] {
+  @apply text-ink-soft;
+}
+
+[data-style='zen-sumi'] [data-cardlist-toggle]:hover {
+  @apply bg-paper-mute;
+}
+
+[data-style='zen-sumi'] [data-cardlist-toggle]:focus-visible {
+  outline-color: var(--ink-soft);
+}
+
+[data-style='zen-sumi'] [data-cardlist-badge] {
+  @apply text-ink-mute bg-paper-mute border-paper-edge;
+}
+
+/* =============================================================================
+   Leaf rows — zen-sumi List states: quiet at rest (darker still in dark mode),
+   paper-mute wash on hover/focus, ink fill + paper text when active
+   ============================================================================= */
+
+[data-style='zen-sumi'] [data-cardlist-body] {
+  @apply border-paper-edge;
+}
+
+[data-style='zen-sumi'] [data-cardlist-item] {
+  @apply text-ink bg-transparent border-paper-edge;
+  font-family: var(--font-ui);
+  font-weight: 400;
+}
+
+/* Dark mode — resting rows a step quieter, as in zen-sumi List */
+[data-mode='dark'] [data-style='zen-sumi'] [data-cardlist-item],
+[data-style='zen-sumi'][data-mode='dark'] [data-cardlist-item] {
+  @apply text-ink-mute;
+}
+
+[data-style='zen-sumi'] [data-cardlist-item]:hover,
+[data-style='zen-sumi'] [data-cardlist-item]:focus-visible {
+  @apply bg-paper-mute text-ink;
+  outline: none;
+}
+
+[data-style='zen-sumi'] [data-cardlist-item][data-active],
+[data-style='zen-sumi'] [data-cardlist-item][data-active]:hover,
+[data-style='zen-sumi'] [data-cardlist-item][data-active]:focus-visible {
+  @apply bg-ink text-paper;
+}

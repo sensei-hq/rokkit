@@ -85,7 +85,7 @@ describe('CardList — rendering', () => {
 
 describe('CardList — selection', () => {
 	it('bind:value publishes the leaf value and onselect fires with (value, raw item)', async () => {
-		const leaf = groups[0].children[1]
+		const leaf = groups[0].children[0]
 		const { container } = render(CardListTest, {
 			props: { items: groups, initial: 'story-smith/magpie' }
 		})
@@ -120,7 +120,11 @@ describe('CardList — snippets', () => {
 			'Group: story-smith'
 		)
 		expect(container.querySelector('[data-cardlist-badge]')).toBeNull()
-		expect(container.querySelector('[data-snippet-item]')?.textContent).toContain('Item: magpie')
+		const snippetItems = [...container.querySelectorAll('[data-snippet-item]')].map((el) =>
+			el.textContent?.trim()
+		)
+		expect(snippetItems).toContain('Item: magpie')
+		expect(snippetItems).toContain('Item: booksmith')
 		// launchable group gets the action; the other group does not
 		expect(container.querySelectorAll('[data-snippet-action]').length).toBe(1)
 	})

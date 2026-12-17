@@ -23,6 +23,7 @@ describe('Utility functions', () => {
 				check: 'action-check',
 				pin: 'action-pin',
 				save: 'action-save',
+				launch: 'action-launch',
 				unpin: 'action-unpin',
 				search: 'action-search'
 			},

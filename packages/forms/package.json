@@ -19,7 +19,7 @@
     "clean": "rm -rf dist",
     "build": "svelte-package -i src -o dist",
     "check": "svelte-check --tsconfig ./tsconfig.json",
-    "check:types": "tsc --noEmit"
+    "check:types": "tsc --noEmit && tsc -p tsconfig.spec.json --noEmit"
   },
   "files": [
     "src/**/*.js",

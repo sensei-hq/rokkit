@@ -1,3 +1,11 @@
+/**
+ * The supported schema shape: a JSON-Schema object ({ type, properties, required }) —
+ * see lib/schema-types.ts. Array/flat schemas are compile errors here by design (#245).
+ *
+ * @typedef {import('./lib/schema-types.js').FormSchema} FormSchema
+ * @typedef {import('./lib/schema-types.js').FormFieldSchema} FormFieldSchema
+ */
+
 export { FormBuilder } from './lib/builder.svelte.js'
 export { createLookup, createLookupManager, clearLookupCache } from './lib/lookup.svelte.js'
 export { validateField, validateAll, createMessage, patterns } from './lib/validation.js'

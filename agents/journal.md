@@ -11947,3 +11947,9 @@ zen-sumi, the search box rendered light, and the mark fell back to ink.
   themes build. NOTE: this branch types against #245's `FormSchema` (app/blocks
   consumers) — land #246 first, then merge develop in; the two svelte-check errors
   here are exactly that missing half.
+
+## 2026-12-17 — release v1.16.5 published
+
+Lockstep patch: #241 action-launch semantic icon, #243 required-field marker, #245 forms schema as a typed JSON-Schema object (loud warning on unsupported shapes), #247 icons build prettier fix, #249 CardList component port, #251 ScreenShell themed base borders + optional dividers prop + zen-sumi --paper-edge-faint soft step.
+
+Gates: `bun run check` green on the release branch; config lockfile spec green after bump; release PR (#253) CI green. Bumped with `bumpp patch --no-tag --no-push` so the tag lands on the bump commit only after it is on main (f410688e3); publish workflow green in 2m9s and GitHub release v1.16.5 created. npm propagation lagged a few minutes after publish (initial `npm view` misses, then visible) — downstream `bun install` succeeds only once the registry serves 1.16.5.

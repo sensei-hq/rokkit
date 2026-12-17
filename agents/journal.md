@@ -11882,6 +11882,23 @@ required/x-multiline/placeholder). Probe-verified before fixing.
   two in-repo consumers align: `FilterSchema.schema` (@rokkit/app) and the blocks
   `FormPlugin` JSON spec both take `FormSchema` — CI `check:svelte` caught both.
 
+## 2026-12-16 — #247 icons build format step fixed
+
+Branch `fix/icons-build-prettier`. `bun run build` in packages/icons died at
+`prettier --write .`: "Invalid configuration for file lib/app.json: Unexpected token ':'".
+
+- Root cause: root `package.json` points prettier at the extensionless
+  `config/.prettierrc` by string path; a bare prettier run from a subpackage follows it
+  and loads the JSON as JavaScript (a JSON object parses as a block; the first `:` is
+  unexpected). The root format script only ever worked via its explicit `--config`.
+- `config/.prettierrc` → `config/.prettierrc.json` (git mv; root `prettier` field +
+  `format` script updated). The icons `format` script now mirrors root
+  (`--config`/`--ignore-path`) scoped to hand-authored `scripts/` — never `.`, so the
+  generated tab-indented `lib/` bundles (and `src/` SVGs) can't be rewritten wholesale
+  by a build. Red 22874e923 → green 4d84406e5. Gates: config spec pins resolution +
+  scoping; icons build exits 0 with scripts unchanged and lib diff timestamps-only
+  (reverted); bare prettier from `packages/icons` resolves the config again.
+
 ## 2026-12-16 — #249 CardList ported from relay
 
 Branch `feat/card-list`. The relay prototype (`CollapsibleCardList` + `cardlist.ts`)

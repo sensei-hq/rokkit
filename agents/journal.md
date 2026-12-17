@@ -11828,3 +11828,18 @@ spec green after bump; release PR CI green. Bumped with `bumpp patch --no-tag --
 tag lands on the bump commit only after it is on main. npm propagation lagged ~3 minutes for
 `@rokkit/data` (E404, then visible) — downstream `bun install` failed until it appeared.
 Downstream: booksmith moved its facet drawing onto FacetPlot at 1.16.4 (sensei-hq/booksmith#24).
+
+## 2026-12-16 — #243 required fields draw their marker
+
+Branch `fix/field-required-marker`. `InputField` sets `data-field-required`, but no
+stylesheet drew anything for it — required fields looked identical to optional ones
+(downstream apps carried app-local workaround CSS).
+
+- Base `input.css` gains `[data-field-required] [data-field] > label::after`:
+  `content: '*'`, `color: var(--danger)`, small left margin. Danger is the zen-sumi
+  error colour (`border-danger`/`text-danger`), so the marker matches the error state
+  in every theme. Visual only — the native `required` attribute carries semantics;
+  `nolabel` fields draw no marker.
+- Red 7fa6e4b20 → green 33e3ff796. Gates: themes specs 337 passed (new
+  `field-required-css.spec.js` pins the rule + danger token); themes build exits 0 with
+  the rule in `dist/base.css` + `dist/index.css`.

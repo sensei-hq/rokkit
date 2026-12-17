@@ -209,3 +209,56 @@ describe('screen shell theme CSS', () => {
 		expect(has(f, '[data-screen-filters] [data-form-root]', /align-items:\s*flex-end/)).toBe(true)
 	})
 })
+
+/* #251 — base-only consumers (presetRokkit tokens, no per-style CSS) got preflight
+ * rgb(229,231,235) band borders: base set widths/styles with no colour. Base now
+ * defaults every shell border to the paper-edge token (per-style files set the same
+ * value, so full-theme rendering is unchanged), the search box gets a themed
+ * background, and the mark a display face + accent colour. Computed proof over the
+ * built dist: browser/screen-shell-base.browser.spec.ts. */
+describe('screen shell base defaults (#251)', () => {
+	const f = 'base/screen-shell.css'
+	const edge = /border-color:\s*var\(--paper-edge\)/
+
+	it('colours every band border in base', () => {
+		for (const sel of [
+			'[data-screen-info] {',
+			'[data-screen-stats] {',
+			'[data-screen-filters] {',
+			'[data-screen-main] {',
+			'[data-screen-footer] {',
+			'[data-screen-search] {',
+			'[data-screen-filter-chip] {',
+			'[data-screen-info-step-seal] {'
+		]) {
+			expect(has(f, sel, edge), sel).toBe(true)
+		}
+		expect(has(f, "[data-screen-sidebar][data-side='right']", edge)).toBe(true)
+		expect(has(f, "[data-screen-sidebar][data-side='left']", edge)).toBe(true)
+		expect(has(f, '[data-screen-info-column]:nth-child(3)', edge)).toBe(true)
+	})
+
+	it('themes the search box background and text in base', () => {
+		expect(has(f, '[data-screen-search] {', /background-color:\s*var\(--paper-soft\)/)).toBe(true)
+		expect(has(f, '[data-screen-search] {', /color:\s*var\(--ink-mute\)/)).toBe(true)
+	})
+
+	it('gives the mark the display face and accent colour in base', () => {
+		expect(has(f, '[data-screen-mark] {', /font-family:\s*var\(--font-display/)).toBe(true)
+		expect(has(f, '[data-screen-mark] {', /color:\s*var\(--accent\)/)).toBe(true)
+	})
+
+	it('drops unlisted band dividers when data-dividers is present on the shell', () => {
+		const css = declarations(f)
+		for (const band of ['info', 'stats', 'filters', 'main', 'sidebar', 'footer']) {
+			expect(css, band).toContain(`[data-dividers~='${band}']`)
+		}
+		expect(css).toMatch(/\[data-dividers\][^{]*\[data-screen-main\][^{]*\{[^}]*border-top-width:\s*0/)
+	})
+
+	it('zen-sumi ships the faint edge step', () => {
+		const zenIndex = read('zen-sumi/index.css')
+		expect(zenIndex).toContain('--paper-edge-faint')
+		expect(zenIndex).toMatch(/--paper-edge-faint:\s*color-mix\(in oklch,\s*var\(--paper-edge\)\s*55%/)
+	})
+})

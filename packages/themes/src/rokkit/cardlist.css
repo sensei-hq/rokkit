@@ -1,0 +1,68 @@
+/**
+ * CardList - Rokkit Theme Styles
+ *
+ * The Card treatment (paper gradient, ink-soft frame, shadow) for group cards,
+ * List's own hover/active states for the rows: paper-mute wash on hover, muted
+ * gradient when active unfocused, primary→accent gradient under focus-within.
+ */
+
+/* =============================================================================
+   Card stack + group cards (the rokkit Card look)
+   ============================================================================= */
+
+[data-style='rokkit'] [data-cardlist] {
+  @apply text-ink;
+}
+
+[data-style='rokkit'] [data-cardlist-group] {
+  @apply from-paper-mute to-paper-soft border-ink-soft border bg-gradient-to-b shadow-lg;
+}
+
+/* A loose leaf is its own card — compound selector outranks the row rules */
+[data-style='rokkit'] [data-cardlist-item][data-cardlist-loose] {
+  @apply from-paper-mute to-paper-soft border-ink-soft border bg-gradient-to-b shadow-lg;
+}
+
+/* =============================================================================
+   Group header
+   ============================================================================= */
+
+[data-style='rokkit'] [data-cardlist-toggle] {
+  @apply text-ink-soft;
+}
+
+[data-style='rokkit'] [data-cardlist-toggle]:hover {
+  @apply bg-paper-mute;
+}
+
+[data-style='rokkit'] [data-cardlist-badge] {
+  @apply text-ink-mute bg-paper-mute border-paper-edge;
+}
+
+/* =============================================================================
+   Leaf rows — rokkit List states
+   ============================================================================= */
+
+[data-style='rokkit'] [data-cardlist-body] {
+  @apply border-paper-edge;
+}
+
+[data-style='rokkit'] [data-cardlist-item] {
+  @apply text-ink-mute border-paper-edge bg-transparent;
+}
+
+[data-style='rokkit'] [data-cardlist-item]:hover,
+[data-style='rokkit'] [data-cardlist-item]:focus-visible {
+  @apply from-paper-mute to-paper-mute text-ink bg-gradient-to-r outline-none;
+}
+
+/* Active state — muted gradient when the list is not focused */
+[data-style='rokkit'] [data-cardlist-item][data-active] {
+  @apply from-paper-mute to-paper-mute text-primary bg-gradient-to-r;
+}
+
+/* Active state — full gradient when the list has focus */
+[data-style='rokkit'] [data-cardlist]:focus-within [data-cardlist-item][data-active],
+[data-style='rokkit'] [data-cardlist-item][data-active]:hover {
+  @apply from-primary to-accent text-on-primary bg-gradient-to-r;
+}

@@ -61,6 +61,7 @@
 		filters,
 		sidebar,
 		sidebarSide = 'right',
+		dividers = true,
 		footer,
 		children,
 		panels = $bindable({}),
@@ -222,7 +223,13 @@
 	{/if}
 {/snippet}
 
-<div {...rest} data-screen-shell data-view={viewId} class={className || undefined}>
+<div
+	{...rest}
+	data-screen-shell
+	data-view={viewId}
+	data-dividers={dividers === true ? undefined : dividers === false ? '' : dividers.join(' ')}
+	class={className || undefined}
+>
 	<header data-screen-header>
 		<div data-screen-titlebar>
 			{@render glyph(mark.kanji, mark.icon)}

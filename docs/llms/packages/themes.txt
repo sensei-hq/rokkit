@@ -25,6 +25,8 @@ Rokkit ships 5 visual themes plus the structural base. Each is a separate CSS fi
 
 Every Rokkit application needs two imports: the **base** file (structural layout) and at least one **theme** file (colors and visual effects).
 
+> **Preset consumers, read this:** `presetRokkit(config)` from `@rokkit/unocss` emits design TOKENS only — it never includes component CSS. Without the two imports below, components render unstyled except for token-driven defaults. The base file carries safe token defaults for shell borders/search/mark, so base-only shells render correctly; every other component still needs its style file for colours and state washes.
+
 ```css
 /* In your global CSS (e.g., app.css or +layout.svelte <style>) */
 @import '@rokkit/themes/base.css';    /* Required — structural layout for all components */

@@ -714,3 +714,26 @@ describe('ScreenShell — persists nothing', () => {
 		expect(document.cookie).toBe(cookie)
 	})
 })
+
+describe('ScreenShell — dividers (#251)', () => {
+	it('default (all dividers): no data-dividers attribute on the shell', () => {
+		const { container } = render(ScreenShellTest, { props: { ...base } })
+		expect(q(container, '[data-screen-shell]')?.hasAttribute('data-dividers')).toBe(false)
+	})
+
+	it('dividers=false: data-dividers present but empty (base CSS drops every band border)', () => {
+		const { container } = render(ScreenShellTest, { props: { ...base, dividers: false } })
+		const shell = q(container, '[data-screen-shell]')
+		expect(shell?.hasAttribute('data-dividers')).toBe(true)
+		expect(shell?.getAttribute('data-dividers')).toBe('')
+	})
+
+	it('dividers list: only the named bands keep their border', () => {
+		const { container } = render(ScreenShellTest, {
+			props: { ...base, dividers: ['main', 'sidebar'] }
+		})
+		expect(q(container, '[data-screen-shell]')?.getAttribute('data-dividers')).toBe(
+			'main sidebar'
+		)
+	})
+})

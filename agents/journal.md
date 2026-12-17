@@ -11828,3 +11828,20 @@ spec green after bump; release PR CI green. Bumped with `bumpp patch --no-tag --
 tag lands on the bump commit only after it is on main. npm propagation lagged ~3 minutes for
 `@rokkit/data` (E404, then visible) — downstream `bun install` failed until it appeared.
 Downstream: booksmith moved its facet drawing onto FacetPlot at 1.16.4 (sensei-hq/booksmith#24).
+
+## 2026-12-16 — #247 icons build format step fixed
+
+Branch `fix/icons-build-prettier`. `bun run build` in packages/icons died at
+`prettier --write .`: "Invalid configuration for file lib/app.json: Unexpected token ':'".
+
+- Root cause: root `package.json` points prettier at the extensionless
+  `config/.prettierrc` by string path; a bare prettier run from a subpackage follows it
+  and loads the JSON as JavaScript (a JSON object parses as a block; the first `:` is
+  unexpected). The root format script only ever worked via its explicit `--config`.
+- `config/.prettierrc` → `config/.prettierrc.json` (git mv; root `prettier` field +
+  `format` script updated). The icons `format` script now mirrors root
+  (`--config`/`--ignore-path`) scoped to hand-authored `scripts/` — never `.`, so the
+  generated tab-indented `lib/` bundles (and `src/` SVGs) can't be rewritten wholesale
+  by a build. Red 22874e923 → green 4d84406e5. Gates: config spec pins resolution +
+  scoping; icons build exits 0 with scripts unchanged and lib diff timestamps-only
+  (reverted); bare prettier from `packages/icons` resolves the config again.

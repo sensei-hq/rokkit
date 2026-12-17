@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { FormRenderer } from '@rokkit/forms'
+	import { FormRenderer, type FormSchema } from '@rokkit/forms'
 	import { CodeBlock, Frame } from '@rokkit/ui'
 	import { pluginDisplay } from './config.svelte.js'
 
@@ -17,7 +17,7 @@
 	}
 
 	interface FormSpec {
-		schema: Record<string, unknown>
+		schema: FormSchema
 		data?: Record<string, unknown>
 		layout?: Record<string, unknown>
 		/**

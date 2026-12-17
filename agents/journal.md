@@ -11847,4 +11847,7 @@ required/x-multiline/placeholder). Probe-verified before fixing.
   a JSON-Schema object …` for arrays/flat/non-objects (null/`{}`/`type`-only pass);
   the plain-element fallback still renders. Red 95267bed8 → green. Gates: forms specs
   854 passed, svelte-check forms + learn 0/0, `check:types` (incl. fixture) clean,
-  forms build emits the new types.
+  forms build emits the new types. `FormSchema`/`FormFieldSchema` are re-exported
+  from `@rokkit/forms` (JSDoc typedefs in the barrel emit as `export type`), and the
+  two in-repo consumers align: `FilterSchema.schema` (@rokkit/app) and the blocks
+  `FormPlugin` JSON spec both take `FormSchema` — CI `check:svelte` caught both.

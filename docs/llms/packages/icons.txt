@@ -101,7 +101,7 @@ Each file is a standard Iconify JSON collection:
 | Category | Icons |
 |----------|-------|
 | Accordion | `accordion-opened`, `accordion-closed` |
-| Actions | `action-add`, `action-cancel`, `action-check`, `action-clear`, `action-close`, `action-copy`, `action-copysuccess`, `action-cross`, `action-pin`, `action-remove`, `action-retry`, `action-save`, `action-search`, `action-sort-down`, `action-sort-up`, `action-unpin` |
+| Actions | `action-add`, `action-cancel`, `action-check`, `action-clear`, `action-close`, `action-copy`, `action-copysuccess`, `action-cross`, `action-launch`, `action-pin`, `action-remove`, `action-retry`, `action-save`, `action-search`, `action-sort-down`, `action-sort-up`, `action-unpin` |
 | Navigation | `navigate-up`, `navigate-down`, `navigate-left`, `navigate-right`, `arrow-up`, `arrow-down`, `arrow-left`, `arrow-right` |
 | Node states | `node-opened`, `node-closed` |
 | Checkbox | `checkbox-checked`, `checkbox-unchecked`, `checkbox-unknown` |

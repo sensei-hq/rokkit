@@ -385,6 +385,8 @@ const schema = {
 // validate() on {} → { name: …'is required', 'addr/city': …'is required' } — no error for addr or addr/zip
 ```
 
+Rendered required fields are marked visually too: `InputField` sets `data-field-required` on the field root and `@rokkit/themes` base draws a danger-token asterisk after the label (`[data-field-required] [data-field] > label::after`). The marker is visual only — the input's native `required` attribute carries the semantics; a field rendered without a label draws no marker.
+
 ### Validation Message Shape
 
 ```ts

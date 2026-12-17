@@ -38,7 +38,7 @@
   "scripts": {
     "prepublishOnly": "cp ../../LICENSE .",
     "postpublish": "rm -f LICENSE",
-    "format": "prettier --write .",
+    "format": "prettier --config ../../config/.prettierrc.json --ignore-path ../../config/.prettierignore --write scripts",
     "lint": "eslint --fix .",
     "build": "rokkit-cli build && bun format",
     "latest": "bun update --latest",

@@ -26,6 +26,7 @@ export {
 	Shine,
 	BreadCrumbs,
 	Card,
+	CardList,
 	ProgressBar,
 	Carousel,
 	Pill,

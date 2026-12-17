@@ -9,6 +9,7 @@
 import type { Snippet } from 'svelte'
 import type { HTMLAttributes } from 'svelte/elements'
 import type { ToolbarItem } from '@rokkit/ui'
+import type { FormSchema } from '@rokkit/forms'
 
 // =============================================================================
 // Attribute passthrough
@@ -167,7 +168,7 @@ export interface FilterApi {
 
 /** A filter band drawn by `@rokkit/forms` FormRenderer; `actions` are its toolbar. */
 export interface FilterSchema {
-	schema: Record<string, unknown>
+	schema: FormSchema
 	layout: Record<string, unknown>
 	actions?: ShellAction[]
 }
@@ -203,6 +204,13 @@ export interface ScreenShellLabels extends PanelLabels {
 // Props
 // =============================================================================
 
+/**
+ * A band whose divider (the hairline above it) can be switched off. `main` is the
+ * body's top rule, `sidebar` its inline-start/end rule. (Panel toggles name the
+ * sidebar band `side`; dividers name the element it draws on.)
+ */
+export type ScreenDividerBand = 'info' | 'stats' | 'filters' | 'main' | 'sidebar' | 'footer'
+
 export interface ScreenShellProps extends HTMLAttributes<HTMLDivElement> {
 	/** `<surface>.<area>[.<view>]` — the host keys its stored panels by it. */
 	viewId?: string
@@ -222,6 +230,13 @@ export interface ScreenShellProps extends HTMLAttributes<HTMLDivElement> {
 	sidebar?: Snippet
 	/** Which side the sidebar sits on (default `right`). */
 	sidebarSide?: 'left' | 'right'
+	/**
+	 * Band dividers — the hairlines between bands. Default `true` (every band keeps
+	 * its divider, the historical look, no attribute rendered). `false` drops them
+	 * all; a list keeps only the named bands'. Rendered as `data-dividers` on the
+	 * shell root for base CSS.
+	 */
+	dividers?: boolean | ScreenDividerBand[]
 	footer?: Snippet | FooterParts
 	children: Snippet
 	panels?: PanelState

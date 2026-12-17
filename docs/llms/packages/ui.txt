@@ -123,6 +123,37 @@ Full reference: [components/command-palette.txt](/llms/components/command-palett
 
 ---
 
+## CardList
+
+A collapsible grouped card list with List-shaped semantics: every group is a card
+(header: toggle, label, badge, actions; body: leaf rows), top-level leaves are their
+own cards. Ported from the relay prototype — same data contract and helpers.
+
+```svelte
+<CardList
+  items={workspaces}
+  bind:value={selected}
+  label="Repositories"
+  onselect={(value, item) => pick(String(value))}
+>
+  {#snippet groupActions(item)}
+    {#if item.launchable}
+      <button aria-label={`Launch ${item.label}`} onclick={() => pick(String(item.value))}>…</button>
+    {/if}
+  {/snippet}
+</CardList>
+```
+
+- `items` / `fields` — field defaults are `label`/`value`/`badge`/`children` (List reads its display text from `text` via ProxyItem; CardList reads raw items, no ProxyTree), remappable via `fields`
+- `bind:value` + `onselect(value, item)` — selection publishes only on change (re-clicking the active row still fires `onselect`); expansion is value-anchored like List collapsible: the bound value's group opens, manual toggles persist until the next value/items change
+- `collapsible` (default `true`) — `false` pins every group open with no toggle
+- `icons` — expand/collapse chevrons (default: accordion state icons)
+- Snippets receive the RAW item: `groupContent(item)` replaces header label+badge, `itemContent(item)` replaces leaf content, `groupActions(item)` adds header controls BESIDE the toggle button (never nested inside it)
+- Keyboard: `↑`/`↓`/`Home`/`End` move between controls; `←`/`→` collapse/expand the focused row's group
+- CSS: structural rules in `base/cardlist.css`, colours in `zen-sumi/cardlist.css` + `rokkit/cardlist.css` (minimal/material/frosted inherit the base structure); zen-sumi dark steps resting rows to `ink-mute`, active row inverts ink/paper in both modes
+
+---
+
 ## Import
 
 ```javascript
@@ -130,7 +161,7 @@ import { CommandPalette, LockMode } from '@rokkit/ui'
 
 // Full set — see index.txt for the complete list
 import {
-  List, Tree, LazyTree, Select, MultiSelect, Tabs, Toggle, Table,
+  List, CardList, Tree, LazyTree, Select, MultiSelect, Tabs, Toggle, Table,
   Toolbar, ToolbarGroup, Menu, CommandPalette, LockMode,
   Button, ButtonGroup, Dropdown
 } from '@rokkit/ui'

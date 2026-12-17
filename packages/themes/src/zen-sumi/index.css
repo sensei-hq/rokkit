@@ -36,6 +36,7 @@
 @import './floating-navigation.css';
 @import './toc.css';
 @import './card.css';
+@import './cardlist.css';
 @import './frame.css';
 @import './code-block.css';
 @import './message.css';
@@ -61,4 +62,8 @@
   --layout-section-padding: 1.75rem;
   --layout-content-padding: 2rem;
   --layout-card-gap: 0.75rem;
+  /* The soft divider step (#251): paper-edge at 55% — hosts reach for a fainter
+     hairline than the full edge without inventing their own mix. Mode-adaptive:
+     the mix reads --paper-edge, which flips with data-mode. */
+  --paper-edge-faint: color-mix(in oklch, var(--paper-edge) 55%, transparent);
 }

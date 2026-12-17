@@ -102,7 +102,7 @@
 					{#if itemSchema.type === 'object'}
 						<FormRenderer
 							data={toRecord(item)}
-							schema={itemSchema}
+							schema={{ ...itemSchema, properties: itemSchema.properties ?? {} }}
 							onupdate={(newData) => updateItem(index, newData)}
 						/>
 					{:else if PrimitiveComponent}

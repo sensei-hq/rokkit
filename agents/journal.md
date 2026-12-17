@@ -11828,3 +11828,31 @@ spec green after bump; release PR CI green. Bumped with `bumpp patch --no-tag --
 tag lands on the bump commit only after it is on main. npm propagation lagged ~3 minutes for
 `@rokkit/data` (E404, then visible) — downstream `bun install` failed until it appeared.
 Downstream: booksmith moved its facet drawing onto FacetPlot at 1.16.4 (sensei-hq/booksmith#24).
+
+## 2026-12-16 — #251 ScreenShell base borders themed; optional dividers
+
+Branch `fix/screen-shell-borders`. Root cause verified in relay's browser: per-style
+files set `border-color: var(--paper-edge)`, but presetRokkit consumers load tokens +
+base.css only — so every band border computed to the preflight light gray in dark
+zen-sumi, the search box rendered light, and the mark fell back to ink.
+
+- Base `screen-shell.css`: every bordered shell part (info/stats/filters/main/footer
+  bands, sidebar sides, search, chip, seal, info column) now defaults to
+  `border-color: var(--paper-edge)` beside its width/style; search gets
+  `paper-soft` background + ink-mute/ink text defaults; mark gets
+  `--font-display` + `--accent`. Per-style values are identical/stronger, so
+  full-theme visuals don't move (app contrast browser spec stays green). The old
+  "no colour in base" spec is now "token defaults only" — base may reference the
+  five named tokens + transparent, never a literal paint.
+- `@rokkit/app` ScreenShell gains `dividers?: boolean | ScreenDividerBand[]`
+  (default `true` = no attribute, historical look): `false` renders
+  `data-dividers=""`, a list renders the kept bands; base CSS zeroes unlisted
+  bands' border widths.
+- Zen-sumi ships `--paper-edge-faint` (paper-edge at 55%, mode-adaptive) in its
+  index vars; themes llms now states the preset contract explicitly (tokens only —
+  import base + style CSS).
+- Red → green. Gates: themes specs 338, base-only browser computed checks in dark
+  AND light (borders/search/mark/dividers), app ScreenShell spec (dividers attr),
+  themes build. NOTE: this branch types against #245's `FormSchema` (app/blocks
+  consumers) — land #246 first, then merge develop in; the two svelte-check errors
+  here are exactly that missing half.

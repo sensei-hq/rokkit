@@ -263,6 +263,7 @@ stores them by `viewId`.
 - Stats are data (`{ id, title, kanji/icon, value, tone?, description?, span?, filter? | href? }`); a stat with a `filter` toggles it into `filter.values` and shows pressed.
 - Filters band: a snippet (receives `{ values, set, clear }`) or `{ schema, layout, actions? }` drawn by `@rokkit/forms` `FormRenderer`.
 - Info band: up to three columns (`{ label, text?, kanji?, title?, steps?, value?, total?, progress? }` or snippets) on a wash of `infoRole` (default accent). `ScreenInfo` renders it on its own.
+- Band dividers: `dividers` prop — `true` (default, every band keeps its hairline) | `false` (none) | a list of bands to KEEP (`'info' | 'stats' | 'filters' | 'main' | 'sidebar' | 'footer'`, type `ScreenDividerBand[]`). Rendered as `data-dividers` on the shell root; base CSS drops unlisted bands' border widths. Base band borders default to the `paper-edge` token, and zen-sumi ships `--paper-edge-faint` (edge at 55%) for softer rules.
 
 Full reference: [ScreenShell component doc](/llms/components/screen-shell.txt).
 

@@ -96,11 +96,18 @@ describe('screen shell theme CSS', () => {
 			).toBe(true)
 	})
 
-	it('puts no colour in base — colour is each style’s', () => {
-		const offenders = declarations('base/screen-shell.css')
-			.split('}')
-			.filter((r) => /(^|[;{\s])(color|background-color|border-color|background):/.test(r))
-		expect(offenders).toEqual([])
+	it('base colours are token defaults only (#251) — styles still own the paint', () => {
+		// Base used to carry NO colour; preset-only consumers then fell through to the
+		// preflight border colour. Base may now default shell colours, but only to the
+		// named tokens below — never a literal paint. Per-style files override freely.
+		const allowed = /^(var\(--(paper-edge|paper-soft|ink|ink-mute|accent)\)|transparent)$/
+		const values = [
+			...declarations('base/screen-shell.css').matchAll(
+				/(?:color|background-color|border-color|background):\s*([^;}\n]+)/g
+			)
+		].map((m) => m[1].trim())
+		expect(values.length).toBeGreaterThan(0)
+		expect(values.filter((v) => !allowed.test(v))).toEqual([])
 	})
 
 	it.each(STYLES)(

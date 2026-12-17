@@ -2,7 +2,9 @@
  *
  * The shell fills its container (height 100%, min-height 0) and clips: the header (title bar,
  * description, info / stats / filters bands) and the footer stay put, and only the body and
- * the sidebar scroll, each on its own. No colour here — each style paints the parts. */
+ * the sidebar scroll, each on its own. Borders carry the paper-edge token HERE (#251) so a
+ * base-only consumer (preset tokens, no per-style file) never falls through to the preflight
+ * border colour; each style still paints the parts and may override these defaults. */
 
 [data-screen-shell] {
   display: flex;
@@ -29,8 +31,10 @@
 
 [data-screen-mark] {
   flex: none;
+  font-family: var(--font-display, inherit);
   font-size: 1.625rem;
   line-height: 1;
+  color: var(--accent);
 }
 
 [data-screen-title] {
@@ -61,7 +65,10 @@
   padding-inline: 0.625rem;
   border-width: 1px;
   border-style: solid;
+  border-color: var(--paper-edge);
   border-radius: 0.5rem;
+  background-color: var(--paper-soft);
+  color: var(--ink-mute);
 }
 
 [data-screen-search] input {
@@ -69,6 +76,8 @@
   min-width: 0;
   border: 0;
   outline: none;
+  background-color: transparent;
+  color: var(--ink);
   font: inherit;
   font-size: 0.8125rem;
 }
@@ -96,6 +105,7 @@
   padding: 1.25rem;
   border-top-width: 1px;
   border-top-style: solid;
+  border-color: var(--paper-edge);
 }
 
 /* Which role washes the band; each style decides how strong the wash is. */
@@ -172,6 +182,7 @@
   height: 1.625rem;
   border-width: 1px;
   border-style: solid;
+  border-color: var(--paper-edge);
   border-radius: 9999px;
 }
 
@@ -235,6 +246,7 @@
   padding: 0.875rem 1.25rem;
   border-top-width: 1px;
   border-top-style: solid;
+  border-color: var(--paper-edge);
 }
 
 [data-screen-stats] [data-stat-card-label] {
@@ -264,6 +276,7 @@
   padding: 0.75rem 1.25rem;
   border-top-width: 1px;
   border-top-style: solid;
+  border-color: var(--paper-edge);
 }
 
 /* A filter form (FormRenderer) lays its fields out as a row here, each label over its
@@ -288,6 +301,7 @@
   padding: 0 0.25rem 0 0.625rem;
   border-width: 1px;
   border-style: solid;
+  border-color: var(--paper-edge);
   border-radius: 9999px;
   font-size: 0.75rem;
 }
@@ -309,6 +323,7 @@
   min-height: 0;
   border-top-width: 1px;
   border-top-style: solid;
+  border-color: var(--paper-edge);
 }
 
 [data-screen-body] {
@@ -326,11 +341,13 @@
 [data-screen-sidebar][data-side='right'] {
   border-inline-start-width: 1px;
   border-inline-start-style: solid;
+  border-color: var(--paper-edge);
 }
 
 [data-screen-sidebar][data-side='left'] {
   border-inline-end-width: 1px;
   border-inline-end-style: solid;
+  border-color: var(--paper-edge);
 }
 
 [data-screen-footer] {
@@ -341,6 +358,7 @@
   padding: 0.625rem 1.25rem;
   border-top-width: 1px;
   border-top-style: solid;
+  border-color: var(--paper-edge);
   font-size: 0.75rem;
 }
 
@@ -350,6 +368,37 @@
 
 [data-screen-footer] [data-part='right'] {
   margin-inline-start: auto;
+}
+
+/* ─── Optional dividers (#251) ──────────────────────────────────────────────
+ * ScreenShell renders `data-dividers` on the root only when the host narrows the
+ * bands (`dividers={false}` → present-but-empty; a list → the kept bands). Unlisted
+ * bands lose their border width; per-style colours are untouched (a 0-width border
+ * draws nothing). */
+
+[data-screen-shell][data-dividers]:not([data-dividers~='info']) [data-screen-info] {
+  border-top-width: 0;
+}
+
+[data-screen-shell][data-dividers]:not([data-dividers~='stats']) [data-screen-stats] {
+  border-top-width: 0;
+}
+
+[data-screen-shell][data-dividers]:not([data-dividers~='filters']) [data-screen-filters] {
+  border-top-width: 0;
+}
+
+[data-screen-shell][data-dividers]:not([data-dividers~='main']) [data-screen-main] {
+  border-top-width: 0;
+}
+
+[data-screen-shell][data-dividers]:not([data-dividers~='sidebar']) [data-screen-sidebar] {
+  border-inline-start-width: 0;
+  border-inline-end-width: 0;
+}
+
+[data-screen-shell][data-dividers]:not([data-dividers~='footer']) [data-screen-footer] {
+  border-top-width: 0;
 }
 
 /* ─── Wider screens: each step up from the phone ──────────────────────── */
@@ -376,6 +425,7 @@
     padding-inline-start: 2rem;
     border-inline-start-width: 1px;
     border-inline-start-style: solid;
+    border-color: var(--paper-edge);
   }
 }
 

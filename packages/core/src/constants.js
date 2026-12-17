@@ -90,6 +90,7 @@ export const DEFAULT_ICONS = [
 	'action-check',
 	'action-pin',
 	'action-save',
+	'action-launch',
 	'action-unpin',
 	'node-opened',
 	'node-closed',

@@ -186,6 +186,16 @@ button[data-form-reset]:disabled {
   @apply flex-1 text-xs;
 }
 
+/* Required marker: asterisk after the label, in the danger token (the
+   zen-sumi error colour). Pseudo-element content is visual only — the
+   input's native `required` attribute carries the semantics. Fields
+   rendered without a label (nolabel) draw no marker. */
+[data-field-required] [data-field] > label::after {
+  content: '*';
+  color: var(--danger);
+  margin-left: 0.125rem;
+}
+
 /* Info field: horizontal layout */
 [data-field-type='info'] > [data-field] {
   @apply flex-row items-center justify-between;

@@ -11828,3 +11828,24 @@ spec green after bump; release PR CI green. Bumped with `bumpp patch --no-tag --
 tag lands on the bump commit only after it is on main. npm propagation lagged ~3 minutes for
 `@rokkit/data` (E404, then visible) — downstream `bun install` failed until it appeared.
 Downstream: booksmith moved its facet drawing onto FacetPlot at 1.16.4 (sensei-hq/booksmith#24).
+
+## 2026-12-16 — #249 CardList ported from relay
+
+Branch `feat/card-list`. The relay prototype (`CollapsibleCardList` + `cardlist.ts`)
+now lives in `@rokkit/ui` as `CardList`: grouped cards (header toggle/label/badge/
+actions as siblings — actions never nest inside the toggle button), loose-leaf cards,
+value-anchored expansion with List's no-republish-on-reclick guard, arrow-key
+navigation, and `groupContent`/`itemContent`/`groupActions` snippet slots receiving
+the raw item. No ProxyTree: card DOM nests, so the flat-view stack does not apply;
+helpers (`labelOf`/`valueOf`/`badgeOf`/`childrenOf`/`expandedForValue`/
+`toggleExpanded`) stay pure in `utils/cardlist.ts` with the prototype's tests.
+
+- CSS split along the theme/layout line: `base/cardlist.css` structure,
+  `zen-sumi/cardlist.css` + `rokkit/cardlist.css` colours (minimal/material/frosted
+  inherit base). Zen-sumi mirrors its List states — dark resting rows `ink-mute`,
+  hover paper-mute wash, active ink/paper inversion; a loose leaf needs its compound
+  `[data-cardlist-item][data-cardlist-loose]` selector or the transparent row fill wins.
+- Red 336b90229 + 2dd135471 → green 64de9fb84. Gates: helpers + component specs,
+  themes CSS spec, `cardlist.browser.spec.ts` computed-style checks in zen-sumi dark
+  AND light (4/4), full ui suite, svelte-check + tsc 0/0. `props-types.spec` caught an
+  open index signature on `CardListItem` — now a `Record` alias like `ListItem`.

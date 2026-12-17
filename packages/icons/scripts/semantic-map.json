@@ -9,6 +9,7 @@
   { "name": "action-copy", "solar": "copy" },
   { "name": "action-copysuccess", "solar": "check-square" },
   { "name": "action-download", "solar": "download" },
+  { "name": "action-launch", "solar": "cpu-bolt" },
   { "name": "action-cross", "solar": "close-square" },
   { "name": "action-pin", "solar": "pin" },
   { "name": "action-remove", "solar": "trash-bin-trash" },

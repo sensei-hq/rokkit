@@ -35,6 +35,34 @@ afterEach(() => {
 })
 
 describe('PlotSurface — responsive width', () => {
+	// #258: the stage width must be seeded synchronously on mount, before any
+	// ResizeObserver delivery. Starting from config.width makes the svg
+	// (width:100%, height:auto) paint at container-width × square ratio and
+	// then "correct" — ancestors resize twice in the mount frame and RO
+	// notifications loop. With no RO delivery at all, only the seed can
+	// produce the stage width.
+	it('seeds the stage width on mount without waiting for the observer (#258)', async () => {
+		vi.stubGlobal(
+			'ResizeObserver',
+			class {
+				observe() {}
+				unobserve() {}
+				disconnect() {}
+			}
+		)
+		const widthDesc = Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth')
+		Object.defineProperty(HTMLElement.prototype, 'clientWidth', { configurable: true, get: () => 800 })
+		try {
+			const { container } = render(PlotSurface, { config: CONFIG })
+			const svg = container.querySelector('svg')
+			await waitFor(() => expect(svg.getAttribute('width')).toBe('800'))
+		} finally {
+			vi.unstubAllGlobals()
+			if (widthDesc) Object.defineProperty(HTMLElement.prototype, 'clientWidth', widthDesc)
+			else delete HTMLElement.prototype.clientWidth
+		}
+	})
+
 	it('adopts the observed container width over config.width', async () => {
 		const { container } = render(PlotSurface, { config: CONFIG })
 		const svg = container.querySelector('svg')

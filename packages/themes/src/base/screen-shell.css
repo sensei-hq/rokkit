@@ -326,16 +326,27 @@
   border-color: var(--paper-edge);
 }
 
+/* The body is a flex column (#259): a fill screen's flex-1/min-h-0 pane is
+   then bounded by the body instead of sizing to its content while the body
+   scrolls around it. Flow children (height auto) still grow past the body
+   and scroll with it. scrollbar-gutter reserves the gutter so the body's
+   width never changes when its scrollbar appears — a width oscillation here
+   re-triggers width-observing charts into a ResizeObserver loop. */
 [data-screen-body] {
+  display: flex;
+  flex-direction: column;
   flex: 1 1 auto;
   min-width: 0;
+  min-height: 0;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 [data-screen-sidebar] {
   flex: 0 0 17.5rem;
   min-width: 0;
   overflow: auto;
+  scrollbar-gutter: stable;
 }
 
 [data-screen-sidebar][data-side='right'] {

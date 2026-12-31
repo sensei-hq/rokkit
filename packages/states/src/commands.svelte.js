@@ -13,6 +13,8 @@
  * @property {string[]}      [keywords] Extra palette search terms.
  */
 
+import { untrack } from 'svelte'
+
 const MOD_ORDER = ['ctrl', 'meta', 'alt', 'shift']
 
 const MODIFIER_ALIAS = { cmd: 'meta', meta: 'meta', ctrl: 'ctrl', control: 'ctrl', shift: 'shift', alt: 'alt', option: 'alt' }
@@ -60,6 +62,14 @@ class CommandRegistry {
 
 	/** @param {Command} cmd @returns {() => void} unregister */
 	register(cmd) {
+		// Untracked (#257): the findIndex read must not subscribe a calling
+		// $effect to the registry — the writes below would re-trigger it forever
+		// (effect_update_depth_exceeded). Registration is an imperative write;
+		// reactive consumers subscribe via the `all` getter instead.
+		return untrack(() => this.#register(cmd))
+	}
+
+	#register(cmd) {
 		const idx = this.#commands.findIndex((c) => c.id === cmd.id)
 		if (idx >= 0) {
 			// eslint-disable-next-line no-console
@@ -95,10 +105,12 @@ class CommandRegistry {
 
 	/** @param {string} id */
 	unregister(id) {
-		this.#commands = this.#commands.filter((c) => c.id !== id)
-		for (const [shortcut, owner] of this.#byShortcut) {
-			if (owner === id) this.#byShortcut.delete(shortcut)
-		}
+		untrack(() => {
+			this.#commands = this.#commands.filter((c) => c.id !== id)
+			for (const [shortcut, owner] of this.#byShortcut) {
+				if (owner === id) this.#byShortcut.delete(shortcut)
+			}
+		})
 	}
 
 	/** @param {string} id */

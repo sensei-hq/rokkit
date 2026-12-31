@@ -1,6 +1,6 @@
 {
   "name": "rokkit",
-  "version": "1.16.5",
+  "version": "1.16.6",
   "private": true,
   "packageManager": "bun@1.4.4",
   "prettier": "./config/.prettierrc.json",

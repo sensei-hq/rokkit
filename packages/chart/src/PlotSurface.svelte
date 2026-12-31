@@ -44,6 +44,13 @@
 	let observedWidth = $state(0)
 	$effect(() => {
 		if (!containerEl) return
+		// Seed from the live width (#258): starting at config.width paints the
+		// svg (width:100%, height:auto) at container-width × config ratio, then
+		// the observer "corrects" it — ancestors resize twice in the mount
+		// frame and RO notifications loop. Seeding here makes the first paint
+		// already stage-sized; the observer handles genuine resizes after.
+		const seed = containerEl.clientWidth
+		if (seed > 0) observedWidth = seed
 		const ro = new ResizeObserver((entries) => {
 			const w = Math.floor(entries[0].contentRect.width)
 			if (w > 0) observedWidth = w

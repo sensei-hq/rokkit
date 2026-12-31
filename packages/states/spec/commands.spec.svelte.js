@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from 'vitest'
+import { flushSync } from 'svelte'
 import { commands, normalizeShortcut, eventToShortcut } from '../src/commands.svelte.js'
 import { messages } from '../src/messages.svelte.js'
 
@@ -88,6 +89,32 @@ describe('CommandRegistry', () => {
 		commands.execute('run-me')
 		expect(run).toHaveBeenCalledOnce()
 		expect(() => commands.execute('nope')).not.toThrow()
+	})
+
+	// #257: an $effect that reads external reactive state and syncs commands
+	// from it must not depend on the registry itself. register() read the
+	// $state array (findIndex) while writing it, subscribing the effect to
+	// its own writes — effect_update_depth_exceeded at boot in consumers.
+	it('registering from an effect over external state does not loop (#257)', () => {
+		const list = $state([{ id: 'l1' }])
+		let runs = 0
+		const dispose = $effect.root(() => {
+			$effect(() => {
+				runs++
+				commands.registerMany(list.map((p) => ({ id: `fx:${p.id}`, label: p.id, run: () => {} })))
+			})
+		})
+		try {
+			flushSync()
+			expect(runs).toBe(1)
+			expect(commands.all.map((c) => c.id)).toContain('fx:l1')
+			list.push({ id: 'l2' })
+			flushSync()
+			expect(runs).toBe(2)
+			expect(commands.all.map((c) => c.id)).toContain('fx:l2')
+		} finally {
+			dispose()
+		}
 	})
 
 	it('disabled commands do not resolve or run', () => {

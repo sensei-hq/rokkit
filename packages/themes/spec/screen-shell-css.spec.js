@@ -20,6 +20,20 @@ describe('screen shell theme CSS', () => {
 			expect(read(`${style}/index.css`), style).toContain('screen-shell.css')
 	})
 
+	// #259: the body must be a flex column so fill-pane children
+	// (flex-1/min-h-0) resolve against a definite height instead of sizing
+	// to content while the body scrolls around them; scrollbar-gutter keeps
+	// the body's width from oscillating when its scrollbar appears (which
+	// re-triggers width-observing charts into a ResizeObserver loop).
+	it('bounds fill panes: body is a flex column with a reserved gutter', () => {
+		const f = 'base/screen-shell.css'
+		expect(has(f, '[data-screen-body] {', /display:\s*flex/)).toBe(true)
+		expect(has(f, '[data-screen-body] {', /flex-direction:\s*column/)).toBe(true)
+		expect(has(f, '[data-screen-body] {', /min-height:\s*0/)).toBe(true)
+		expect(has(f, '[data-screen-body] {', /scrollbar-gutter:\s*stable/)).toBe(true)
+		expect(has(f, '[data-screen-sidebar] {', /scrollbar-gutter:\s*stable/)).toBe(true)
+	})
+
 	it('fills its container, and only the body and the sidebar scroll', () => {
 		const f = 'base/screen-shell.css'
 		expect(has(f, '[data-screen-shell] {', /height:\s*100%/)).toBe(true)
